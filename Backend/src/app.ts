@@ -8,6 +8,7 @@ import { apiRateLimiter } from './middleware/rate-limit.js';
 import authRoutes from './routes/auth.routes.js';
 import opsRoutes from './routes/ops.routes.js';
 import aiRoutes from './routes/ai.routes.js';
+import gymRoutes from './routes/gym.routes.js';
 
 const app = express();
 
@@ -42,6 +43,7 @@ app.get('/health', (_req, res) => {
 app.use('/api/auth', apiRateLimiter, authRoutes);
 app.use('/api/ops', apiRateLimiter, opsRoutes);
 app.use('/api/ai', apiRateLimiter, aiRoutes);
+app.use('/api/gym', apiRateLimiter, gymRoutes);
 
 // Error handling
 app.use(notFound);

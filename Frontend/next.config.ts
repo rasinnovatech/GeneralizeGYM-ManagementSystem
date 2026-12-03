@@ -45,11 +45,9 @@ const nextConfig: NextConfig = {
   // via the browser File System Access API — harmless, no config toggle exists yet.
   // To hide it: DevTools → Console filter → type  -filesystem
   async rewrites() {
-    // In production, nginx handles /api/* proxying — no rewrites needed here.
-    // In development (docker-compose.dev.yml), there is no nginx, so Next.js
-    // proxies /api/* to the backend container directly.
-    if (process.env.NODE_ENV === "production") return [];
-
+    // Behind nginx (docker-compose.yml) /api/* is intercepted before it reaches Next.js,
+    // so this rule is harmless there. On Vercel (no nginx) it proxies /api/* to the backend,
+    // which keeps auth cookies first-party on the frontend domain.
     return [
       {
         source: "/api/:path*",

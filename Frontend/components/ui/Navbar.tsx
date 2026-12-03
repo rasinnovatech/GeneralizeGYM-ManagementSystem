@@ -122,9 +122,8 @@ export function Navbar() {
 
   const navLinks = [
     { name: "Home", href: "/#home" },
-    { name: "Facilities", href: "/#facilities" },
-    { name: "Pricing", href: "/#pricing" },
-    { name: "About", href: "/#about" },
+    { name: "Features", href: "/#features" },
+    { name: "How it works", href: "/#how-it-works" },
   ];
 
   return (
@@ -140,13 +139,13 @@ export function Navbar() {
         {isStandalone === true ? (
           <div className="flex items-center group relative shrink-0 select-none">
             <div className="relative h-12 md:h-16 w-auto opacity-90">
-              <Image src="/icons/member.png" alt="GymSphere" width={240} height={80} className="h-12 md:h-16 w-auto object-contain" priority />
+              <Image src="/icons/member.png" alt="Gym logo" width={240} height={80} className="h-12 md:h-16 w-auto object-contain" priority />
             </div>
           </div>
         ) : (
           <Link href="/" className="flex items-center group relative shrink-0">
             <div className="relative h-12 md:h-16 w-auto group-hover:scale-105 transition-all duration-300">
-              <Image src="/icons/member.png" alt="GymSphere" width={240} height={80} className="h-12 md:h-16 w-auto object-contain" priority />
+              <Image src="/icons/member.png" alt="Gym logo" width={240} height={80} className="h-12 md:h-16 w-auto object-contain" priority />
             </div>
           </Link>
         )}
@@ -170,7 +169,10 @@ export function Navbar() {
           {!mounted || authLoading ? (
             <div className="w-10 h-10" />
           ) : isAuthenticated && user ? (
-            <div className="relative" ref={menuRef}>
+            <div className="relative flex items-center gap-4" ref={menuRef}>
+              <Link href={dashboardPathForRole(role)} className="text-sm font-bold text-zinc-300 hover:text-white transition-colors">
+                {role === 'member' ? 'My Card' : 'Dashboard'}
+              </Link>
               <button
                 type="button"
                 onClick={() => setMenuOpen(!menuOpen)}
@@ -219,16 +221,14 @@ export function Navbar() {
             </div>
           ) : (
             <>
-              <Link href="/login" className="text-sm font-bold text-zinc-300 hover:text-white transition-colors relative group">
-                Login
-                <span className="absolute -bottom-1 left-0 w-0 h-px bg-white group-hover:w-full transition-all duration-300" />
+              <Link href="/login?role=member" className="text-sm font-bold text-zinc-300 hover:text-white transition-colors">
+                Member Login
               </Link>
               <Link
-                href="/member/register"
-                className="relative px-8 py-3 bg-gradient-to-r from-red-700 to-red-900 text-white font-bold rounded-full hover:from-red-600 hover:to-red-800 transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_20px_rgba(220,38,38,0.4)] overflow-hidden group"
+                href="/login?role=admin"
+                className="px-6 py-2.5 bg-red-700 hover:bg-red-800 text-white text-sm font-bold rounded-xl transition-colors"
               >
-                <span className="relative z-10">JOIN NOW</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-red-500/0 via-white/20 to-red-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
+                Admin Login
               </Link>
             </>
           )}
@@ -304,15 +304,15 @@ export function Navbar() {
 
         {!authLoading && !isAuthenticated && (
           <div className="flex flex-col items-center gap-4 w-full">
-            <Link href="/login" className="text-sm font-bold text-zinc-300 hover:text-white" onClick={() => setIsOpen(false)}>
-              Login
+            <Link href="/login?role=member" className="text-sm font-bold text-zinc-300 hover:text-white" onClick={() => setIsOpen(false)}>
+              Member Login
             </Link>
             <Link
-              href="/member/register"
-              className="px-6 py-2 bg-gradient-to-r from-red-700 to-red-900 text-white font-bold rounded-full hover:from-red-600 hover:to-red-800 text-sm"
+              href="/login?role=admin"
+              className="px-6 py-2 bg-red-700 text-white font-bold rounded-xl text-sm"
               onClick={() => setIsOpen(false)}
             >
-              JOIN NOW
+              Admin Login
             </Link>
           </div>
         )}

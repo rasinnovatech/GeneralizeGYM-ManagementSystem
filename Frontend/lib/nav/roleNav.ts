@@ -18,6 +18,9 @@ import {
   Tag,
   AlertTriangle,
   CalendarOff,
+  Bell,
+  Wallet,
+  UserPlus,
 } from "lucide-react";
 
 export type NavItem = { label: string; href: string; icon: LucideIcon };
@@ -29,12 +32,7 @@ export function navForRole(role: string): NavItem[] {
   switch (role) {
     case "member":
       return [
-        { label: "Dashboard", href: "/member/dashboard", icon: LayoutDashboard },
-        { label: "Check-in", href: "/member/checkin", icon: QrCode },
-        { label: "Workouts", href: "/member/workouts", icon: Dumbbell },
-        { label: "My Subscription", href: "/member/subscription", icon: CreditCard },
-        { label: "Appointments", href: "/member/appointments", icon: Calendar },
-        { label: "Progress & Stats", href: "/member/progress", icon: TrendingUp },
+        { label: "My Card", href: "/member/dashboard", icon: CreditCard },
       ];
     case "trainer":
       return [
@@ -62,12 +60,12 @@ export function navForRole(role: string): NavItem[] {
     case "admin":
       return [
         { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+        { label: "Members", href: "/admin/members", icon: Users },
+        { label: "Payments", href: "/admin/payments", icon: Wallet },
         { label: "Check-in", href: "/admin/checkin", icon: QrCode },
-        { label: "System Alerts", href: "/admin/alerts", icon: AlertTriangle },
-        { label: "Users", href: "/admin/users", icon: Users },
-        { label: "ID Verification", href: "/admin/id-verification", icon: ShieldCheck },
-        { label: "Activities", href: "/admin/activities", icon: Activity },
-        { label: "Settings", href: "/admin/settings", icon: Settings },
+        { label: "Trainers", href: "/admin/trainers", icon: UserCheck },
+        { label: "Fee Reminders", href: "/admin/reminders", icon: Bell },
+        { label: "Expenses", href: "/admin/expenses", icon: BarChart3 },
       ];
     default:
       return [{ label: "Dashboard", href: "/member/dashboard", icon: LayoutDashboard }];

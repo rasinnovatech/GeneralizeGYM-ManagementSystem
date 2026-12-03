@@ -13,6 +13,8 @@ const envSchema = z.object({
   DB_USER:     z.string().min(1),
   DB_PASSWORD: z.string(),               // allow empty password in dev if needed
   DB_NAME:     z.string().min(1),
+  // Hosted MySQL (TiDB Cloud, Aiven…) requires TLS. Set DB_SSL=true there; leave unset locally.
+  DB_SSL:      z.enum(['true', 'false']).optional(),
 
   // Server
   PORT:     z.coerce.number().int().positive(),

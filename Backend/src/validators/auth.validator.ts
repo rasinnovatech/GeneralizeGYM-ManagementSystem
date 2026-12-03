@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 export const loginSchema = z.object({
-  email: z.string().email().transform(v => v.toLowerCase().trim()),
+  // Email, member ID (e.g. GYM-0001) or phone number
+  email: z.string().min(1, 'Email or Member ID is required').max(255).transform(v => v.trim()),
   password: z.string().min(1, 'Password is required'),
 });
 

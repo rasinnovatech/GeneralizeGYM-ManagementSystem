@@ -107,6 +107,10 @@ export const members = mysqlTable('members', {
   joinDate: date('join_date'),
   memberStatus: mysqlEnum('member_status', ['active', 'inactive', 'suspended']),
   assignedTrainerId: varchar('assigned_trainer', { length: 36 }),
+  fatherName: varchar('father_name', { length: 100 }),
+  address: varchar('address', { length: 255 }),
+  monthlyFee: decimal('monthly_fee', { precision: 10, scale: 2 }).notNull().default('0'),
+  nextDueDate: date('next_due_date'),
 });
 
 // ============================================================================

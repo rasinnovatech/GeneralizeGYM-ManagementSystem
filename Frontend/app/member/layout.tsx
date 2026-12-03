@@ -7,7 +7,6 @@ import { MobileBottomNav } from "@/components/ui/MobileBottomNav";
 import { useIsStandalonePwa } from "@/lib/pwa/useIsStandalonePwa";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import MemberGuard from "@/components/auth/MemberGuard";
-import { MemberChatbot } from '@/components/ai/MemberChatbot';
 
 // These paths render their own full-page layouts and handle auth internally.
 // Bypass the shared ProtectedRoute + Sidebar wrapper for them.
@@ -47,7 +46,6 @@ export default function MemberLayout({ children }: { children: React.ReactNode }
                     >
                         {children}
                     </div>
-                    <MemberChatbot />
                     {showMobileNav && <MobileBottomNav />}
                 </main>
             </div>

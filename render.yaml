@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: gym-backend
+    runtime: node
+    plan: free
+    rootDir: Backend
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node --no-deprecation dist/src/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22
+      - key: PORT
+        value: 10000
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # Fill these in the Render dashboard (sync: false = not stored in git)
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: REDIS_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      # Required by env validation but unused in this POC
+      - key: SMTP_HOST
+        value: unused.invalid
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USER
+        value: unused
+      - key: SMTP_PASSWORD
+        value: unused
+      - key: EMAIL_FROM
+        value: noreply@gym.local
+      - key: OCI_NAMESPACE
+        value: unused
+      - key: OCI_BUCKET
+        value: unused
+      - key: OCI_REGION
+        value: unused

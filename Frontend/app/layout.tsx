@@ -18,10 +18,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  applicationName: "GymSphere",
+  applicationName: "Gym Management",
   title: {
-    default: "GymSphere - Gym Management Suite",
-    template: "%s | GymSphere",
+    default: "Gym Management System",
+    template: "%s | Gym Management",
   },
   description:
     "A modern gym management suite with member tools, trainer workflows, operations dashboards, and reporting.",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "GymSphere",
+    title: "Gym Management",
     statusBarStyle: "black-translucent",
   },
   icons: {
@@ -43,18 +43,18 @@ export const metadata: Metadata = {
   keywords: [
     "gym",
     "fitness",
-    "GymSphere",
+    "Gym Management",
     "Gym Management Suite",
     "fitness operations",
     "workout",
     "personal training",
   ],
-  authors: [{ name: "GymSphere" }],
+  authors: [{ name: "Gym Management" }],
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: "GymSphere",
-    title: "GymSphere - Gym Management Suite",
+    siteName: "Gym Management",
+    title: "Gym Management System",
     description:
       "Member, trainer, manager, and admin workflows in one platform.",
   },

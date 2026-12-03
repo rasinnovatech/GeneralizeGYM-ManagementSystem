@@ -68,6 +68,7 @@ async function init() {
     user: DB_USER,
     password: DB_PASSWORD,
     database: DB_NAME,
+    ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
     multipleStatements: true,
   });
   try {

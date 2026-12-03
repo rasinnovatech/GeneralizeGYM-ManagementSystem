@@ -36,7 +36,10 @@ INSERT INTO `config` (`key`, `value`) VALUES
   ('maintenance_mode', 'false'),
   ('notify_email', 'true'),
   ('notify_sms', 'false'),
-  ('auto_backup', 'true');
+  ('auto_backup', 'true'),
+  ('gym_name', 'Gym Management System'),
+  ('reminder_days_before', '2'),
+  ('lapse_after_days', '60');
 
 -- ============================================================================
 -- 2. ENTITY_LIFECYCLE
@@ -126,6 +129,12 @@ CREATE TABLE IF NOT EXISTS `members` (
   `join_date`               DATE         DEFAULT NULL,
   `member_status`           ENUM('active','inactive','suspended') DEFAULT NULL,
   `assigned_trainer`        VARCHAR(36)  DEFAULT NULL,
+
+  -- POC: front-desk admission fields + monthly fee cycle
+  `father_name`             VARCHAR(100) DEFAULT NULL,
+  `address`                 VARCHAR(255) DEFAULT NULL,
+  `monthly_fee`             DECIMAL(10,2) NOT NULL DEFAULT 0,
+  `next_due_date`           DATE         DEFAULT NULL,
 
   PRIMARY KEY (`user_id`),
   UNIQUE KEY `uq_member_lifecycle` (`lifecycle_id`),
@@ -596,4 +605,67 @@ CREATE TABLE IF NOT EXISTS `shifts` (
   CONSTRAINT `fk_shift_lifecycle` FOREIGN KEY (`lifecycle_id`) REFERENCES `entity_lifecycle`(`id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_shift_staff`   FOREIGN KEY (`staff_id`)   REFERENCES `users`(`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_shift_creator` FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ============================================================================
+-- POC: FEE PAYMENTS + WHATSAPP REMINDER LOG
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `fee_payments` (
+  `id`           VARCHAR(36)   NOT NULL,
+  `member_id`    VARCHAR(36)   NOT NULL,
+  `amount`       DECIMAL(10,2) NOT NULL,
+  `months`       TINYINT       NOT NULL DEFAULT 1,
+  `method`       ENUM('cash','jazzcash','easypaisa','bank','card') NOT NULL DEFAULT 'cash',
+  `paid_on`      DATE          NOT NULL,
+  `period_from`  DATE          DEFAULT NULL,
+  `period_to`    DATE          DEFAULT NULL,
+  `receipt_no`   VARCHAR(30)   NOT NULL,
+  `note`         VARCHAR(255)  DEFAULT NULL,
+  `received_by`  VARCHAR(36)   DEFAULT NULL,
+  `created_at`   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_receipt_no` (`receipt_no`),
+  INDEX `idx_fee_member` (`member_id`),
+  INDEX `idx_fee_paid_on` (`paid_on`),
+  CONSTRAINT `fk_fee_member` FOREIGN KEY (`member_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `reminder_logs` (
+  `id`         VARCHAR(36)  NOT NULL,
+  `member_id`  VARCHAR(36)  NOT NULL,
+  `due_date`   DATE         NOT NULL,
+  `channel`    VARCHAR(20)  NOT NULL DEFAULT 'whatsapp',
+  `sent_by`    VARCHAR(36)  DEFAULT NULL,
+  `created_at` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  INDEX `idx_rem_member_due` (`member_id`, `due_date`),
+  CONSTRAINT `fk_rem_member` FOREIGN KEY (`member_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- POC: daily attendance, expenses, auto-lapse config
+
+CREATE TABLE IF NOT EXISTS `gym_attendance` (
+  `id`         VARCHAR(36)  NOT NULL,
+  `member_id`  VARCHAR(36)  NOT NULL,
+  `visit_date` DATE         NOT NULL,
+  `checked_in_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `recorded_by` VARCHAR(36) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_attendance_member_day` (`member_id`, `visit_date`),
+  INDEX `idx_attendance_date` (`visit_date`),
+  CONSTRAINT `fk_attendance_member` FOREIGN KEY (`member_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `expenses` (
+  `id`         VARCHAR(36)   NOT NULL,
+  `category`   ENUM('salary','rent','utilities','equipment','maintenance','other') NOT NULL DEFAULT 'other',
+  `amount`     DECIMAL(10,2) NOT NULL,
+  `spent_on`   DATE          NOT NULL,
+  `note`       VARCHAR(255)  DEFAULT NULL,
+  `created_by` VARCHAR(36)   DEFAULT NULL,
+  `created_at` TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  INDEX `idx_expenses_date` (`spent_on`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

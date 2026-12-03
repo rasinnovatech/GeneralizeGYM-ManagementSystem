@@ -125,14 +125,14 @@ function LoginForm() {
                             </>
                         ) : (
                             <>
-                                Welcome back to <span className="text-red-500">Elite Fitness.</span>
+                                Sign in to <span className="text-red-500">your gym</span>
                             </>
                         )}
                     </h1>
                     <p className="text-lg text-zinc-400">
                         {roleForUi
-                            ? `Access your ${roleLabel} workspace.`
-                            : "Track progress, book classes, and crush your goals."}
+                            ? (roleForUi === 'admin' ? 'Manage members, fees, trainers and revenue.' : 'See your card, due date and payments.')
+                            : "Admins use their email. Members use their Member ID."}
                     </p>
                 </div>
 
@@ -165,18 +165,18 @@ function LoginForm() {
 
                     <form id="login-form" onSubmit={handleSubmit} className="w-full space-y-5">
                         <div className="space-y-2">
-                            <label htmlFor="login-email" className="block text-sm font-medium text-zinc-300">Email Address</label>
+                            <label htmlFor="login-email" className="block text-sm font-medium text-zinc-300">{roleForUi === "admin" ? "Admin email" : roleForUi === "member" ? "Member ID or mobile" : "Email or Member ID"}</label>
                             <div className="relative group">
                                 <Mail className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-red-500 transition-colors pointer-events-none" size={18} />
                                 <input
                                     id="login-email"
-                                    type="email"
+                                    type="text"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all"
-                                    placeholder="name@example.com"
+                                    placeholder={roleForUi === "admin" ? "Admin email" : "Member ID (GYM-0001) or mobile"}
                                     required
-                                    autoComplete="email"
+                                    autoComplete="username"
                                 />
                             </div>
                         </div>
@@ -184,7 +184,7 @@ function LoginForm() {
                         <div className="space-y-2">
                             <div className="flex justify-between items-center">
                                 <label htmlFor="login-password" className="block text-sm font-medium text-zinc-300">Password</label>
-                                <Link href="/member/forgot-password" className="text-xs text-red-500 hover:text-red-400">Forgot password?</Link>
+                                
                             </div>
                             <div className="relative group">
                                 <Lock className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-red-500 transition-colors pointer-events-none" size={18} />
@@ -214,15 +214,12 @@ function LoginForm() {
                         </button>
                     </form>
 
-                    <div className="mt-8 text-sm text-zinc-400">
-                        Don&apos;t have an account? {' '}
-                        <Link href="/member/register" className="text-red-500 hover:text-red-400 font-medium hover:underline">
-                            Create Account
-                        </Link>
-                    </div>
+                    <p className="mt-8 text-sm text-zinc-500">
+                        Members: sign in with your Member ID and the password given at the front desk.
+                    </p>
                 </div>
 
-                <p className="text-sm text-zinc-500 mt-10 text-center">© 2026 GymSphere. All rights reserved.</p>
+                <p className="text-sm text-zinc-500 mt-10 text-center">Gym Management System</p>
             </div>
         </div>
     );

@@ -4,8 +4,8 @@ const APP_VERSION = "2.1.0";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "GymSphere",
-    short_name: "GymSphere",
+    name: "Gym Management",
+    short_name: "Gym Management",
     id: "/pwa",
     description:
       `Gym management suite — facilities, trainers, workouts, and member tools. (v${APP_VERSION})`,

@@ -652,7 +652,20 @@ function getApiErrorMessage(error: unknown): string | null {
   const d = data as Record<string, unknown>;
   const nested = d.error;
   if (typeof nested === 'object' && nested !== null) {
-    const msg = (nested as Record<string, unknown>).message;
+    const n = nested as Record<string, unknown>;
+    // Validation errors: show which field is wrong, e.g. "CNIC: CNIC must be 13 digits".
+    if (n.code === 'VALIDATION_ERROR' && Array.isArray(n.details)) {
+      const FIELD_LABELS: Record<string, string> = { phone: 'Mobile', cnic: 'CNIC', fullName: 'Full name', fatherName: 'Father name', monthlyFee: 'Monthly fee' };
+      const parts = (n.details as Array<{ field?: unknown; message?: unknown }>)
+        .filter(x => typeof x.message === 'string')
+        .map(x => {
+          const field = typeof x.field === 'string' ? x.field : '';
+          const label = FIELD_LABELS[field] ?? field.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
+          return label ? `${label}: ${x.message}` : String(x.message);
+        });
+      if (parts.length) return parts.join(' · ');
+    }
+    const msg = n.message;
     if (typeof msg === 'string' && msg.length) return msg;
   }
   if (typeof nested === 'string' && nested.length) return nested;
@@ -717,5 +730,84 @@ export function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
   return 'An unexpected error occurred';
 }
+
+// ── Gym POC API ──────────────────────────────────────────────────────────────
+export type PaymentMethod = 'cash' | 'jazzcash' | 'easypaisa' | 'bank' | 'card';
+export type FeeStatus = 'paid' | 'due_soon' | 'overdue' | 'inactive';
+
+export interface GymPayment {
+  id: string; receiptNo: string; amount: number; months: number; method: PaymentMethod;
+  paidOn: string; periodFrom: string | null; periodTo: string | null; note: string | null;
+  memberId: string; memberName: string; memberCode: string;
+}
+export interface GymMember {
+  id: string; memberCode: string; fullName: string; fatherName: string | null; phone: string | null;
+  email: string | null; cnic: string | null; address: string | null; joinDate: string | null;
+  status: 'active' | 'inactive' | 'suspended'; monthlyFee: number; nextDueDate: string | null;
+  daysToDue: number | null; feeStatus: FeeStatus; trainerId: string | null; trainerName: string | null;
+}
+export type GymMemberDetail = GymMember & { payments: GymPayment[] };
+export type GymMemberCard = GymMemberDetail & { gymName: string };
+export interface GymTrainer {
+  id: string; fullName: string; phone: string | null; email: string | null; isActive: boolean;
+  specialization: string | null; salary: number | null; hireDate: string | null; memberCount: number;
+}
+export interface GymReminder {
+  memberId: string; memberCode: string; fullName: string; phone: string | null; monthlyFee: number;
+  nextDueDate: string; daysToDue: number; feeStatus: FeeStatus; message: string;
+  whatsappUrl: string | null; lastSentAt: string | null; timesSent: number;
+}
+export interface GymDashboard {
+  members: { total: number; active: number; dueSoon: number; overdue: number; inactive: number; newThisMonth: number };
+  trainers: number;
+  visitsToday: number;
+  expenses: { total: number; thisMonth: number; profitThisMonth: number };
+  revenue: { total: number; thisMonth: number; today: number; pendingDues: number };
+  revenueByMonth: { month: string; total: number }[];
+  recentPayments: GymPayment[];
+}
+export interface GymReceipt {
+  id: string; receiptNo: string; amount: number; months: number; method: PaymentMethod; paidOn: string;
+  periodFrom: string | null; periodTo: string | null; note: string | null; memberName: string; memberCode: string;
+  phone: string | null; fatherName: string | null; receivedBy: string | null; gymName: string;
+}
+export interface GymCheckInResult { allowed: boolean; reason: string | null; alreadyCheckedIn: boolean; member: GymMemberDetail }
+export interface GymVisit { memberId: string; fullName: string; memberCode: string; time: string }
+export type ExpenseCategory = 'salary' | 'rent' | 'utilities' | 'equipment' | 'maintenance' | 'other';
+export interface GymExpense { id: string; category: ExpenseCategory; amount: number; spentOn: string; note: string | null }
+export interface CreateMemberPayload {
+  fullName: string; fatherName?: string; phone: string; cnic?: string; address?: string; email?: string;
+  joinDate?: string; monthlyFee: number; trainerId?: string | null; password?: string;
+  firstPayment?: { amount: number; months: number; method: PaymentMethod } | null;
+}
+
+type Envelope<T> = { data: { data: T } };
+const unwrap = <T,>(r: Envelope<T>): T => r.data.data;
+
+export const gymAPI = {
+  dashboard: () => apiClient.get('/gym/dashboard').then(r => unwrap<GymDashboard>(r)),
+  members: (params?: { search?: string; feeStatus?: string }) =>
+    apiClient.get('/gym/members', { params }).then(r => unwrap<GymMember[]>(r)),
+  member: (id: string) => apiClient.get(`/gym/members/${id}`).then(r => unwrap<GymMemberDetail>(r)),
+  createMember: (data: CreateMemberPayload) => apiClient.post('/gym/members', data).then(r => unwrap<GymMemberDetail>(r)),
+  updateMember: (id: string, data: Record<string, unknown>) =>
+    apiClient.patch(`/gym/members/${id}`, data).then(r => unwrap<GymMemberDetail>(r)),
+  recordPayment: (id: string, data: { amount: number; months: number; method: PaymentMethod; note?: string }) =>
+    apiClient.post(`/gym/members/${id}/payments`, data).then(r => unwrap<{ id: string; receiptNo: string }>(r)),
+  payments: () => apiClient.get('/gym/payments').then(r => unwrap<GymPayment[]>(r)),
+  trainers: () => apiClient.get('/gym/trainers').then(r => unwrap<GymTrainer[]>(r)),
+  createTrainer: (data: Record<string, unknown>) => apiClient.post('/gym/trainers', data).then(r => unwrap<GymTrainer>(r)),
+  reminders: () => apiClient.get('/gym/reminders').then(r => unwrap<{ reminderDays: number; today: string; items: GymReminder[] }>(r)),
+  reminderSent: (memberId: string) => apiClient.post(`/gym/reminders/${memberId}/sent`).then(() => undefined),
+  receipt: (paymentId: string) => apiClient.get(`/gym/payments/${paymentId}/receipt`).then(r => unwrap<GymReceipt>(r)),
+  resetPassword: (id: string, password: string) => apiClient.post(`/gym/members/${id}/reset-password`, { password }).then(() => undefined),
+  checkIn: (code: string) => apiClient.post('/gym/checkin', { code }).then(r => unwrap<GymCheckInResult>(r)),
+  visitsToday: () => apiClient.get('/gym/checkin/today').then(r => unwrap<GymVisit[]>(r)),
+  expenses: () => apiClient.get('/gym/expenses').then(r => unwrap<GymExpense[]>(r)),
+  createExpense: (data: { category: ExpenseCategory; amount: number; spentOn?: string; note?: string }) =>
+    apiClient.post('/gym/expenses', data).then(() => undefined),
+  deleteExpense: (id: string) => apiClient.delete(`/gym/expenses/${id}`).then(() => undefined),
+  myCard: () => apiClient.get('/gym/me').then(r => unwrap<GymMemberCard>(r)),
+};
 
 export default apiClient;

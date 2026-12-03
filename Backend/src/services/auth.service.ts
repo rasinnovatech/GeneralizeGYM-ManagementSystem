@@ -15,6 +15,7 @@ import { ids } from '../utils/id.js';
 import { insertLifecycleRow } from '../utils/lifecycle.js';
 import { hashPassword, verifyPassword, validatePassword } from '../utils/password.js';
 import { errors } from '../utils/errors.js';
+import { normalizePhone } from '../utils/pk.js';
 import { sendEmail, generateVerifyEmailHTML, generateResetPasswordHTML, generateIdVerificationHTML } from '../utils/email.js';
 import { setRefreshToken, getRefreshToken, consumeRefreshToken, deleteRefreshToken, deleteAllUserTokens } from '../utils/redis.js';
 import { uploadFile } from '../utils/oci-storage.js';
@@ -69,12 +70,31 @@ async function generateTokens(payload: TokenPayload): Promise<TokenPair> {
   return { accessToken, refreshToken };
 }
 
+/** Resolve a login identifier (email, member ID or phone) to the account email. */
+async function resolveLoginEmail(identifier: string): Promise<string> {
+  if (identifier.includes('@')) return identifier.toLowerCase();
+  const [byCode] = await db
+    .select({ email: users.email })
+    .from(members)
+    .innerJoin(users, eq(users.id, members.userId))
+    .where(eq(members.memberCode, identifier.toUpperCase()))
+    .limit(1);
+  if (byCode) return byCode.email;
+  const [byPhone] = await db
+    .select({ email: users.email })
+    .from(users)
+    .where(eq(users.phone, normalizePhone(identifier)))
+    .limit(1);
+  return byPhone?.email ?? identifier.toLowerCase();
+}
+
 export async function login(input: LoginInput): Promise<AuthResult> {
+  const loginEmail = await resolveLoginEmail(input.email);
   const [row] = await db
     .select({ person: users })
     .from(users)
     .innerJoin(userLc, eq(users.lifecycleId, userLc.id))
-    .where(and(eq(users.email, input.email), isNull(userLc.deletedAt)))
+    .where(and(eq(users.email, loginEmail), isNull(userLc.deletedAt)))
     .limit(1);
 
   const person = row?.person;
@@ -86,6 +106,9 @@ export async function login(input: LoginInput): Promise<AuthResult> {
   }
 
   if (!person.isActive) throw errors.forbidden('Account is deactivated');
+  if (person.role === 'trainer' || person.role === 'manager') {
+    throw errors.forbidden('This account type has no portal access in this version. Please contact the admin.');
+  }
 
   const valid = await verifyPassword(input.password, person.passwordHash);
   if (!valid) {
@@ -148,14 +171,15 @@ export async function login(input: LoginInput): Promise<AuthResult> {
 }
 
 export async function register(input: RegisterInput): Promise<AuthResult> {
+  if (process.env.ALLOW_SELF_REGISTRATION !== 'true') {
+    throw errors.forbidden('Registration is handled at the front desk. Please visit the gym to become a member.');
+  }
   const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, input.email)).limit(1);
   if (existing) throw errors.conflict('Email already registered');
 
   const personId = ids.uuid();
   const memberCode = ids.memberCode();
   const passwordHash = await hashPassword(input.password);
-  const emailVerifyToken = ids.resetToken();
-
   await db.transaction(async (tx) => {
     const userLid = await insertLifecycleRow(tx);
     const memberLid = await insertLifecycleRow(tx);
@@ -170,7 +194,8 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
       role: 'member',
       qrSecret: ids.qrSecret(),
       isActive: true,
-      emailVerifyToken,
+      // POC: email verification is disabled — accounts are verified on creation.
+      emailVerified: true,
     });
     await tx.insert(members).values({
       userId: personId,
@@ -178,7 +203,7 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
       memberCode,
       memberStatus: 'active',
       joinDate: new Date(),
-      isOnboarded: false,
+      isOnboarded: true,
       emergencyName: input.emergencyName,
       emergencyPhone: input.emergencyPhone,
       emergencyRelation: input.emergencyRelation,
@@ -188,25 +213,12 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
     });
   });
 
-  const verifyUrl = `${env.FRONTEND_URL}/member/verify-email?token=${emailVerifyToken}`;
-  let verificationEmailSent = false;
-  try {
-    await sendEmail(
-      input.email,
-      'Verify Your Email — GymSphere',
-      generateVerifyEmailHTML(input.fullName, verifyUrl),
-    );
-    verificationEmailSent = true;
-  } catch (err) {
-    console.error('Failed to send verification email:', err);
-  }
-
   const tokens = await generateTokens({
     sub: personId,
     email: input.email,
     role: 'member',
     fullName: input.fullName,
-    emailVerified: false,
+    emailVerified: true,
   });
 
   return {
@@ -220,10 +232,10 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
       avatarKey: null,
       coverKey: null,
       memberCode,
-      emailVerified: false,
-      isOnboarded: false,
+      emailVerified: true,
+      isOnboarded: true,
     },
-    verificationEmailSent,
+    verificationEmailSent: false,
   };
 }
 
@@ -451,20 +463,11 @@ export async function getProfileImageObjectName(
   return { data };
 }
 
+/** POC: email verification is disabled — marks the account verified instead of sending mail. */
 export async function sendVerificationEmail(userId: string): Promise<void> {
-  const [person] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  const [person] = await db.select({ id: users.id }).from(users).where(eq(users.id, userId)).limit(1);
   if (!person) throw errors.notFound('User');
-  if (person.emailVerified) throw errors.badRequest('Email already verified');
-
-  const verifyToken = ids.resetToken();
-  await db.update(users).set({ emailVerifyToken: verifyToken }).where(eq(users.id, userId));
-
-  const verifyUrl = `${env.FRONTEND_URL}/member/verify-email?token=${verifyToken}`;
-  await sendEmail(
-    person.email,
-    'Verify Your Email — GymSphere',
-    generateVerifyEmailHTML(person.fullName, verifyUrl),
-  );
+  await db.update(users).set({ emailVerified: true, emailVerifyToken: null }).where(eq(users.id, userId));
 }
 
 export async function verifyEmail(token: string): Promise<void> {
