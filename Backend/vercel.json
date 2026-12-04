@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build",
+  "functions": {
+    "api/index.js": { "maxDuration": 30, "includeFiles": "dist/**" },
+    "api/cron-lapse.js": { "maxDuration": 30, "includeFiles": "dist/**" }
+  },
+  "rewrites": [
+    { "source": "/health", "destination": "/api/index" },
+    { "source": "/api/auth/(.*)", "destination": "/api/index" },
+    { "source": "/api/gym/(.*)", "destination": "/api/index" },
+    { "source": "/api/ops/(.*)", "destination": "/api/index" },
+    { "source": "/api/ai/(.*)", "destination": "/api/index" }
+  ],
+  "crons": [{ "path": "/api/cron-lapse", "schedule": "30 19 * * *" }]
+}
