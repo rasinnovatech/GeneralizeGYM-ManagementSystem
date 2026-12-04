@@ -1,146 +1,61 @@
-# GymSphere Gym Management Suite
+# Gym Management System (POC)
 
-## Project Purpose
+A gym management system for a single gym, with an **admin portal** for the owner and front desk and a **member portal** for members.
+Currency is PKR, timezone is Asia/Karachi, and phone numbers use the Pakistani `03XXXXXXXXX` format.
 
-GymSphere Gym Management Suite is an end-to-end software platform for gym operations, member services, and internal administration.  
-This repository represents a one-year, individual software development project implemented across frontend, backend, data, and deployment layers.
+## What it does
 
-The project is designed to consolidate operational workflows into a single system, replacing fragmented manual coordination with traceable, role-aware, and data-driven processes.
+**Admin portal**
+- Dashboard: members, revenue, expenses and profit, visitors today, recent payments
+- Members: admission form (name, father name, address, CNIC, mobile, trainer, monthly fee), edit, CSV export
+- Payments: record a payment, printable receipts
+- Fee reminders: WhatsApp click-to-send message 2 days before the due date
+- Daily check-in by Member ID, mobile number or QR code
+- Trainers and expenses
 
-## Project Scope and Context
+**Member portal**
+- Digital membership card with QR code, fee status, next due date and payment history
 
-The system supports four primary operational roles:
+**Rules**
+- Due date = joining date + months paid
+- Members unpaid for more than 60 days become inactive automatically
+- Members sign in with their Member ID (for example `GYM-0001`) and their mobile number as the first password
 
-- **Member**: onboarding, profile, subscriptions, check-ins, workout tracking, and self-service workflows.
-- **Trainer**: member support, equipment issue reporting, task execution, and PT activity management.
-- **Manager**: branch operations, staffing visibility, KPI monitoring, and reporting.
-- **Admin**: governance-level user/plan/config control and system supervision.
+## Tech
 
-From a systems perspective, the codebase includes:
+- Frontend: Next.js (App Router), React, Tailwind CSS
+- Backend: Express, TypeScript, Drizzle ORM
+- Data: MySQL (TiDB Cloud works), Redis (refresh tokens)
 
-- a Next.js frontend (`Frontend/`) for user interaction,
-- an Express + TypeScript backend (`Backend/`) for domain logic and APIs,
-- MySQL + Redis integration via Drizzle ORM and token/session controls,
-- containerized runtime definitions for local and deployment-oriented operation.
+## Run locally
 
-## Architectural Overview
+```bash
+# MySQL and Redis (Docker)
+docker run -d --name gym-mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=<password> -e MYSQL_DATABASE=gym_poc mysql:8
+docker run -d --name gym-redis -p 6379:6379 redis:7
 
-### Frontend
+# Backend: copy the variables listed in Backend/src/config/env.ts into Backend/.env
+cd Backend
+npm install
+POC_ADMIN_PASSWORD=<choose-a-password> npm run db:fresh   # creates tables and the admin account
+npm run dev
 
-The frontend is implemented in Next.js with role-based route segmentation and shared UI primitives.  
-It includes:
-
-- dashboard and workflow pages by role,
-- PWA support (manifest, service worker integration, offline fallback),
-- reusable UI components for modals, forms, cards, tables, and alerts,
-- API client abstractions for backend interaction.
-
-### Backend
-
-The backend follows a service-oriented modular structure:
-
-- **controllers** expose HTTP endpoints and enforce request-level checks,
-- **services** implement business logic and orchestration,
-- **validators** enforce payload constraints,
-- **utils** provide infrastructure helpers (email, IDs, storage, security).
-
-Core security and identity controls include:
-
-- JWT access tokens and Redis-backed refresh token revocation,
-- account lockout handling for repeated authentication failures,
-- role-aware authorization and route protection,
-- entity lifecycle support for controlled data state transitions.
-
-### Data Layer
-
-The MySQL schema models operational entities including users, members, trainers, visits, plans, subscriptions, payments, PT sessions, equipment, inventory, shifts, reports, and AI interaction logs.  
-Drizzle ORM is used for typed access patterns and service-level query composition.
-
-## Business Logic Overview
-
-### 1. Identity, Onboarding, and Account Lifecycle
-
-- Email/password authentication with verification and password reset workflows.
-- Member onboarding captures profile, emergency, and health context.
-- Member identity verification status influences purchase permissions.
-- Admin/manager workflows can update role-specific account states.
-
-### 2. Membership and Subscription Domain
-
-- Plan catalog supports multiple plan types and active/inactive state management.
-- Subscription purchase validates business rules before activation.
-- Promotion and referral handling integrates into payment/subscription records.
-- Invoice/receipt artifacts are generated and exposed through member history views.
-
-### 3. Attendance and Access Flow
-
-- Check-in/check-out lifecycle records visit status and duration.
-- Access workflows include code/token-based simulation paths for controlled testing.
-- Branch/system configuration values influence operational controls (e.g., timing, limits).
-
-### 4. Trainer and PT Operations
-
-- PT sessions support creation, status transitions, and role-aware updates.
-- Availability and scheduling logic supports conflict-aware planning.
-- Shift assignment and status tracking are integrated for staff visibility.
-
-### 5. Workout Intelligence
-
-- Workout plans are managed from three sources: `trainer_created`, `ai_generated`, and `library`.
-- Members can receive personalized AI-assisted plan generation from profile and preference context.
-- Workout sessions and logs persist activity progression and summary metrics.
-
-### 6. Equipment and Inventory Control
-
-- Equipment entities model category/state and incident workflow (`open`, `in_progress`, `resolved`).
-- Inventory supports stock, threshold, and movement transaction records.
-- Operational dashboards consume these streams for risk and action visibility.
-
-### 7. Analytics and Reporting
-
-- Summary and PDF report generation supports multiple report types.
-- Report output includes KPI views, trends, and structured narrative content.
-- Report run events are auditable for operational traceability.
-
-### 8. AI-Assisted Workflows
-
-- Member and manager AI chat flows are context-aware and role-tailored.
-- Retrieval-augmented context is used where available for grounded responses.
-- Interactions are logged for observability and operational review.
-
-## Current Codebase Snapshot
-
-```text
-Gym-Management-System/
-├── Backend/                  # API, services, schema, seeds, business logic
-├── Frontend/                 # Next.js app, PWA shell, role-based UI
-├── scripts/                  # helper scripts and workflow utilities
-├── docker-compose.yml        # container orchestration (primary)
-└── docker-compose.dev.yml    # development-oriented composition
+# Frontend: set BACKEND_URL=http://localhost:5000 in Frontend/.env.local
+cd ../Frontend
+npm install
+npm run dev
 ```
 
-## Technology Stack
+Open http://localhost:3000 and use **Admin Login** with `admin@gym.local` and the password you chose.
 
-- **Frontend**: Next.js, React, TypeScript
-- **Backend**: Node.js, Express, TypeScript
-- **Data**: MySQL, Redis, Drizzle ORM
-- **Delivery**: Docker and Docker Compose
+## Deploy
 
-## Demo Credentials
+See [DEPLOYMENT.md](DEPLOYMENT.md) for a step-by-step free deployment (Vercel, TiDB Cloud, Upstash).
 
-When running seeded demo data (`Backend/scripts/seed.ts`), the following accounts are available:
+## Credits and license
 
-- `admin@gymsphere.demo` (admin)
-- `manager@gymsphere.demo` (manager)
-- `trainer1@gymsphere.demo`, `trainer2@gymsphere.demo`, `trainer3@gymsphere.demo` (trainers)
-- `member1@gymsphere.demo` to `member5@gymsphere.demo` (members)
+This project is built on the MIT-licensed **GymSphere Gym Management Suite** by Kasun Chanaka.
+RAS InnovaTech adapted it into this single-gym POC, with new fee, reminder, receipt, check-in and expense modules and a new admin and member portal.
+Parts of the original code remain, so the original copyright notice is kept.
 
-Shared demo password for seeded users:
-
-- `DemoPass#2026`
-
-
-
-## License
-
-MIT License. See the `LICENSE` file for details.
+Released under the MIT License. See [LICENSE](LICENSE).

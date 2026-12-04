@@ -82,3 +82,5 @@ Frontend/public/swe-worker*
 # ignore design documents
 *.puml
 *.drawio
+.vercel
+.env*
