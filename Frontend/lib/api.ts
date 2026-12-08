@@ -746,9 +746,11 @@ export interface GymMember {
   status: 'active' | 'inactive' | 'suspended'; monthlyFee: number; nextDueDate: string | null;
   daysToDue: number | null; feeStatus: FeeStatus; trainerId: string | null; trainerName: string | null;
 }
-export type GymMemberDetail = GymMember & { payments: GymPayment[] };
+export type GymMemberDetail = GymMember & { photo: string | null; payments: GymPayment[] };
 export type GymMemberCard = GymMemberDetail & { gymName: string };
+export type GymTrainerDetail = GymTrainer & { photo: string | null };
 export interface GymTrainer {
+  code: string;
   id: string; fullName: string; phone: string | null; email: string | null; isActive: boolean;
   specialization: string | null; salary: number | null; hireDate: string | null; memberCount: number;
 }
@@ -796,6 +798,11 @@ export const gymAPI = {
     apiClient.post(`/gym/members/${id}/payments`, data).then(r => unwrap<{ id: string; receiptNo: string }>(r)),
   payments: () => apiClient.get('/gym/payments').then(r => unwrap<GymPayment[]>(r)),
   trainers: () => apiClient.get('/gym/trainers').then(r => unwrap<GymTrainer[]>(r)),
+  trainer: (id: string) => apiClient.get(`/gym/trainers/${id}`).then(r => unwrap<GymTrainerDetail>(r)),
+  updateTrainer: (id: string, data: Record<string, unknown>) =>
+    apiClient.patch(`/gym/trainers/${id}`, data).then(r => unwrap<GymTrainerDetail>(r)),
+  setPhoto: (userId: string, photo: string) => apiClient.put(`/gym/people/${userId}/photo`, { photo }).then(() => undefined),
+  addMyPhoto: (photo: string) => apiClient.post('/gym/me/photo', { photo }).then(() => undefined),
   createTrainer: (data: Record<string, unknown>) => apiClient.post('/gym/trainers', data).then(r => unwrap<GymTrainer>(r)),
   reminders: () => apiClient.get('/gym/reminders').then(r => unwrap<{ reminderDays: number; today: string; items: GymReminder[] }>(r)),
   reminderSent: (memberId: string) => apiClient.post(`/gym/reminders/${memberId}/sent`).then(() => undefined),

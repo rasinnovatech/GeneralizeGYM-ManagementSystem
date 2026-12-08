@@ -4,6 +4,7 @@ import { asyncHandler, validate } from '../middleware/error.js';
 import { errors } from '../utils/errors.js';
 import * as response from '../utils/response.js';
 import * as gym from '../services/gym.service.js';
+import * as photos from '../services/photo.service.js';
 import {
   createMemberSchema,
   updateMemberSchema,
@@ -12,6 +13,8 @@ import {
   resetPasswordSchema,
   checkInSchema,
   createExpenseSchema,
+  photoSchema,
+  updateTrainerSchema,
 } from '../validators/gym.validator.js';
 
 const router = Router();
@@ -30,6 +33,20 @@ const ok = (res: Response, data: unknown, message?: string, status = 200) =>
 // Member self-service (digital card)
 router.get('/me', authorize('member'), asyncHandler(async (req: AuthRequest, res) => ok(res, await gym.getMyCard(req.user!.id))));
 
+router.post('/me/photo', authorize('member', 'trainer'), validate(photoSchema), asyncHandler(async (req: AuthRequest, res) => {
+  await photos.addOwnPhoto(req.user!.id, req.body.photo, actorOf(req));
+  ok(res, null, 'Photo saved', 201);
+}));
+
+// Only the admin may change a member's or trainer's details and photo.
+router.put('/people/:id/photo', authorize('admin'), validate(photoSchema), asyncHandler(async (req: AuthRequest, res) => {
+  await photos.setPhoto(idParam(req), req.body.photo, actorOf(req));
+  ok(res, null, 'Photo saved');
+}));
+router.get('/trainers/:id', authorize('admin'), asyncHandler(async (req: AuthRequest, res) => ok(res, await gym.getTrainer(idParam(req)))));
+router.patch('/trainers/:id', authorize('admin'), validate(updateTrainerSchema), asyncHandler(async (req: AuthRequest, res) =>
+  ok(res, await gym.updateTrainer(idParam(req), req.body, actorOf(req)), 'Trainer updated')));
+
 // Admin / front desk
 router.get('/dashboard', staff, asyncHandler(async (_req, res) => ok(res, await gym.getDashboard())));
 
@@ -40,7 +57,7 @@ router.get('/members', staff, asyncHandler(async (req, res) => {
 router.post('/members', staff, validate(createMemberSchema), asyncHandler(async (req: AuthRequest, res) =>
   ok(res, await gym.createMember(req.body, actorOf(req)), 'Member admitted', 201)));
 router.get('/members/:id', staff, asyncHandler(async (req: AuthRequest, res) => ok(res, await gym.getMember(idParam(req)))));
-router.patch('/members/:id', staff, validate(updateMemberSchema), asyncHandler(async (req: AuthRequest, res) =>
+router.patch('/members/:id', authorize('admin'), validate(updateMemberSchema), asyncHandler(async (req: AuthRequest, res) =>
   ok(res, await gym.updateMember(idParam(req), req.body, actorOf(req)), 'Member updated')));
 router.post('/members/:id/payments', staff, validate(recordPaymentSchema), asyncHandler(async (req: AuthRequest, res) => {
   const result = await gym.recordPayment(idParam(req), req.body, actorOf(req));

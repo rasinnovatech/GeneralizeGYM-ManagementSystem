@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import QRCode from 'qrcode';
-import { Printer } from 'lucide-react';
-import { Card, Badge, ErrorAlert } from '@/components/ui/SharedComponents';
+import { IdCard } from '@/components/id-card/IdCard';
+import { PhotoPicker } from '@/components/id-card/PhotoPicker';
+import { useToast } from '@/components/ui/Toast';
+import { Card, Badge, ErrorAlert, LoadingButton } from '@/components/ui/SharedComponents';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { gymAPI, getErrorMessage, type GymMemberCard } from '@/lib/api';
 import { formatPKR, formatDate, formatPhone, feeStatusLabel, feeStatusVariant } from '@/lib/format';
@@ -19,46 +20,51 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 
 export default function MemberCardPage() {
     const [card, setCard] = useState<GymMemberCard | null>(null);
-    const [qr, setQr] = useState('');
+    const [pending, setPending] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+    const toast = useToast();
     const [error, setError] = useState('');
 
     const load = () => {
         setError('');
-        gymAPI.myCard().then(async c => {
-            setCard(c);
-            setQr(await QRCode.toDataURL(`${c.memberCode}|${c.fullName}`, { margin: 1, width: 160 }));
-        }).catch(e => setError(getErrorMessage(e)));
+        gymAPI.myCard().then(setCard).catch(e => setError(getErrorMessage(e)));
     };
     useEffect(load, []);
+
+    const savePhoto = async () => {
+        if (!pending) return;
+        setSaving(true);
+        try {
+            await gymAPI.addMyPhoto(pending);
+            toast.success('Photo saved');
+            setPending(null);
+            load();
+        } catch (err) {
+            toast.error('Could not save photo', getErrorMessage(err));
+        } finally {
+            setSaving(false);
+        }
+    };
 
     if (error) return <ErrorAlert message={error} onRetry={load} />;
     if (!card) return <Skeleton className="h-96 max-w-xl" />;
 
     return (
         <div className="space-y-6 max-w-3xl">
-            <div className="flex items-center justify-between print:hidden">
-                <h2 className="text-2xl sm:text-3xl font-bold text-white">My membership card</h2>
-                <button onClick={() => window.print()}
-                    className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800">
-                    <Printer size={16} /> Print
-                </button>
-            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">My membership card</h2>
 
-            <div className="rounded-2xl border border-zinc-600 bg-zinc-900 p-6 shadow-lg">
-                <div className="flex items-start justify-between gap-4">
-                    <div>
-                        <div className="text-xs uppercase tracking-widest text-red-400">{card.gymName}</div>
-                        <div className="mt-3 text-2xl font-bold text-white">{card.fullName}</div>
-                        {card.fatherName && <div className="text-sm text-zinc-400">s/o {card.fatherName}</div>}
-                        <div className="mt-4 text-3xl font-mono font-bold tracking-wider text-white tabular-nums">{card.memberCode}</div>
+            <IdCard variant="member" name={card.fullName} code={card.memberCode} photo={pending ?? card.photo} />
+
+            {!card.photo && (
+                <Card className="space-y-3">
+                    <h3 className="font-semibold text-white">Add your photo</h3>
+                    <p className="text-sm text-zinc-400">You can do this only once. After that, only the gym admin can change it.</p>
+                    <div className="flex flex-wrap items-start gap-3">
+                        <PhotoPicker label={pending ? 'Choose another' : 'Choose photo'} onPick={setPending} disabled={saving} />
+                        {pending && <LoadingButton loading={saving} onClick={savePhoto}>Save photo permanently</LoadingButton>}
                     </div>
-                    {qr && <img src={qr} alt="Member QR code" width={112} height={112} className="rounded bg-white p-1" />}
-                </div>
-                <div className="mt-5 grid grid-cols-2 gap-4 text-sm">
-                    <div><div className="text-zinc-500 text-xs">Joined</div><div className="text-white tabular-nums">{formatDate(card.joinDate)}</div></div>
-                    <div><div className="text-zinc-500 text-xs">Next fee due</div><div className="text-white tabular-nums">{formatDate(card.nextDueDate)}</div></div>
-                </div>
-            </div>
+                </Card>
+            )}
 
             <Card>
                 <div className="flex items-center justify-between mb-2">

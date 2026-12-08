@@ -70,3 +70,17 @@ export const createExpenseSchema = z.object({
   spentOn: ymd.optional(),
   note: z.string().trim().max(255).optional(),
 });
+
+export const photoSchema = z.object({
+  photo: z.string()
+    .max(150_000, 'Photo is too large')
+    // "/9j/" is the base64 form of the JPEG file signature.
+    .regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/, 'Photo must be a JPEG image'),
+});
+
+export const updateTrainerSchema = z.object({
+  fullName: z.string().trim().min(2).max(100).optional(),
+  phone: phone.optional(),
+  specialization: z.string().trim().max(100).optional(),
+  salary: z.coerce.number().min(0).max(10_000_000).optional(),
+});

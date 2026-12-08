@@ -11,6 +11,7 @@
     "db:init": "tsx scripts/init-schema.ts",
     "db:reset": "tsx scripts/init-schema.ts && tsx scripts/seed.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "admin:reset": "tsx scripts/reset-admin.ts",
     "seed": "tsx scripts/seed.ts",
     "db:fresh": "tsx scripts/init-schema.ts && tsx scripts/seed-poc.ts"
   },

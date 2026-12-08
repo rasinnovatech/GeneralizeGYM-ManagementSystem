@@ -8,6 +8,8 @@ import { PageHeader, Card, Badge, LoadingButton, Modal, Input, Select, ErrorAler
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { gymAPI, getErrorMessage, type GymMemberDetail, type GymTrainer, type PaymentMethod } from '@/lib/api';
+import { IdCard } from '@/components/id-card/IdCard';
+import { PhotoPicker } from '@/components/id-card/PhotoPicker';
 import { formatPKR, formatDate, formatPhone, feeStatusLabel } from '@/lib/format';
 
 const METHODS = [
@@ -50,6 +52,11 @@ export default function MemberDetailPage({ params }: { params: Promise<{ id: str
     const update = async (data: Record<string, unknown>, okMsg: string) => {
         try { setMember(await gymAPI.updateMember(id, data)); toast.success(okMsg); }
         catch (e) { toast.error('Update failed', getErrorMessage(e)); }
+    };
+
+    const changePhoto = async (photo: string) => {
+        try { await gymAPI.setPhoto(id, photo); toast.success('Photo saved'); load(); }
+        catch (e) { toast.error('Could not save photo', getErrorMessage(e)); }
     };
 
     const openEdit = () => {
@@ -150,6 +157,12 @@ export default function MemberDetailPage({ params }: { params: Promise<{ id: str
                     )}
                 </Card>
             </div>
+
+            <Card className="space-y-4">
+                <h3 className="font-semibold text-white">ID card</h3>
+                <IdCard variant="member" name={member.fullName} code={member.memberCode} photo={member.photo} />
+                <PhotoPicker label={member.photo ? 'Change photo' : 'Add photo'} onPick={changePhoto} />
+            </Card>
 
             <Card padding="sm" className="overflow-x-auto">
                 <h3 className="font-semibold text-white px-3 pt-3 pb-2">Payment history</h3>

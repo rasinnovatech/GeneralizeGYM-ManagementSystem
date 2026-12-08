@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/Toast';
 import {
     gymAPI, getErrorMessage, type GymMember, type GymTrainer, type PaymentMethod,
 } from '@/lib/api';
+import { PhotoPicker } from '@/components/id-card/PhotoPicker';
 import { formatPKR, formatDate, formatPhone, todayYmd, feeStatusLabel, feeStatusVariant, downloadCsv } from '@/lib/format';
 
 const FILTERS = [
@@ -52,6 +53,8 @@ export default function AdminMembersPage() {
 
     const set = (k: keyof ReturnType<typeof emptyForm>, v: string | boolean) => setForm(f => ({ ...f, [k]: v }));
 
+    const [photo, setPhoto] = useState<string | null>(null);
+
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
@@ -66,6 +69,12 @@ export default function AdminMembersPage() {
                 } : null,
             });
             toast.success('Member admitted', `${created.fullName} — ID ${created.memberCode}`);
+            if (photo) {
+                // The member is already saved: a photo problem must not look like a failed admission.
+                await gymAPI.setPhoto(created.id, photo)
+                    .catch(err => toast.error('Photo not saved', `Add it from the member page. ${getErrorMessage(err)}`));
+                setPhoto(null);
+            }
             setOpen(false);
             setForm(emptyForm());
             load();
@@ -149,6 +158,10 @@ export default function AdminMembersPage() {
                         <Input label="Email (optional)" type="email" value={form.email} onChange={e => set('email', e.target.value)} />
                     </div>
                     <Textarea label="Address" rows={2} value={form.address} onChange={e => set('address', e.target.value)} />
+                    <div className="flex items-center gap-3">
+                        {photo && <img src={photo} alt="Selected member photo" className="h-16 w-16 rounded-md object-cover" />}
+                        <PhotoPicker label={photo ? 'Change photo' : 'Add photo (optional)'} onPick={setPhoto} />
+                    </div>
                     <Input label="Portal password" placeholder="Leave empty for no portal login" value={form.password} onChange={e => set('password', e.target.value)} />
 
                     <div className="rounded-xl border border-zinc-700 p-4 space-y-3">

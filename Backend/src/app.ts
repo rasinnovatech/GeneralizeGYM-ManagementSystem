@@ -30,6 +30,8 @@ app.use(cors({
 // Allow primitive JSON values (e.g. `null`) for endpoints that accept no body.
 // Some clients send `null` as the request body (axios.post(url, null));
 // body-parser's default `strict: true` rejects top-level primitives with 400.
+// Card photos are larger than normal payloads; parse those two paths first with their own limit.
+app.use(['/api/gym/me/photo', '/api/gym/people'], express.json({ limit: '200kb' }));
 app.use(express.json({ limit: '32kb', strict: false }));
 app.use(express.urlencoded({ extended: true, limit: '32kb' }));
 app.use(cookieParser());

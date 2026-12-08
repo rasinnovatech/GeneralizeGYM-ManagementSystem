@@ -153,3 +153,10 @@ input[type='number'] {
 .stagger-in > *:nth-child(9) { animation-delay: 400ms; }
 .stagger-in > *:nth-child(10) { animation-delay: 450ms; }
 .stagger-in > *:nth-child(n+11) { animation-delay: 500ms; }
+/* ID card printing: only the card, at card height, colours kept. */
+.id-card-print { display: none; }
+@media print {
+  body.printing-card > *:not(.id-card-print) { display: none !important; }
+  body.printing-card { background: none !important; }
+  .id-card-print { display: block; width: 81mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

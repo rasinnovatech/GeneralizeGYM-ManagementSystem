@@ -5,6 +5,7 @@
 
 import {
   mysqlTable,
+  mediumtext,
   varchar,
   text,
   tinyint,
@@ -466,3 +467,12 @@ export type WorkoutSession = typeof workoutSessions.$inferSelect;
 export type Shift = typeof shifts.$inferSelect;
 export type AuditLog = typeof auditLogs.$inferSelect;
 export type EntityLifecycle = typeof entityLifecycle.$inferSelect;
+
+// ============================================================================
+// USER_PHOTOS (ID card photo, one per member/trainer)
+// ============================================================================
+export const userPhotos = mysqlTable('user_photos', {
+  userId: varchar('user_id', { length: 36 }).primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+  data: mediumtext('data').notNull(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
+});

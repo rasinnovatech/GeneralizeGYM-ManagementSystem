@@ -140,7 +140,7 @@ router.get('/audit-logs', authorize('admin'), ops.listAuditLogs);
 
 router.get('/users', authorize('admin', 'manager'), ops.listUsers);
 router.post('/users', authorize('admin'), ops.createUser);
-router.patch('/users/:id', authorize('admin', 'manager'), ops.updateUser);
+router.patch('/users/:id', authorize('admin'), ops.updateUser);
 router.get('/members', authorize('admin', 'manager', 'trainer'), ops.listMembers);
 
 router.get('/closures', authorize('admin', 'manager'), ops.listClosures);

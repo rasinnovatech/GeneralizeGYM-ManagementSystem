@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, XCircle, AlertTriangle, ScanLine } from 'lucide-react';
+import { CheckCircle2, XCircle, AlertTriangle, ScanLine, Camera } from 'lucide-react';
+import { CardScanner } from '@/components/id-card/CardScanner';
 import { PageHeader, Card, LoadingButton, Badge } from '@/components/ui/SharedComponents';
 import { gymAPI, getErrorMessage, type GymCheckInResult, type GymVisit } from '@/lib/api';
 import { formatDate, formatPhone, feeStatusLabel, feeStatusVariant } from '@/lib/format';
@@ -18,12 +19,12 @@ export default function AdminCheckInPage() {
     const loadVisits = useCallback(() => { gymAPI.visitsToday().then(setVisits).catch(() => undefined); }, []);
     useEffect(() => { loadVisits(); inputRef.current?.focus(); }, [loadVisits]);
 
-    const submit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!code.trim()) return;
+    const [scanning, setScanning] = useState(false);
+
+    const checkIn = async (value: string) => {
         setBusy(true); setError(''); setResult(null);
         try {
-            setResult(await gymAPI.checkIn(code.trim()));
+            setResult(await gymAPI.checkIn(value));
             setCode('');
             loadVisits();
         } catch (err) {
@@ -32,6 +33,11 @@ export default function AdminCheckInPage() {
             setBusy(false);
             inputRef.current?.focus();
         }
+    };
+
+    const submit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (code.trim()) void checkIn(code.trim());
     };
 
     const tone = !result ? '' : !result.allowed ? 'red' : result.reason ? 'amber' : 'green';
@@ -53,6 +59,11 @@ export default function AdminCheckInPage() {
                 <LoadingButton type="submit" icon={ScanLine} loading={busy} size="lg">Check in</LoadingButton>
             </form>
 
+            <LoadingButton variant="secondary" icon={Camera} onClick={() => setScanning(s => !s)}>
+                {scanning ? 'Stop camera' : 'Scan card with camera'}
+            </LoadingButton>
+            {scanning && <CardScanner onScan={checkIn} />}
+
             {error && (
                 <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-red-300 flex items-center gap-2">
                     <XCircle size={20} /> {error}
@@ -65,6 +76,9 @@ export default function AdminCheckInPage() {
                         {tone === 'green' && <CheckCircle2 className="text-emerald-400 shrink-0" size={36} />}
                         {tone === 'amber' && <AlertTriangle className="text-amber-400 shrink-0" size={36} />}
                         {tone === 'red' && <XCircle className="text-red-400 shrink-0" size={36} />}
+                        {result.member.photo && (
+                            <img src={result.member.photo} alt={`Photo of ${result.member.fullName}`} className="h-20 w-20 shrink-0 rounded-md object-cover" />
+                        )}
                         <div className="min-w-0 flex-1">
                             <div className="text-xl font-bold text-white">
                                 {result.allowed ? (result.alreadyCheckedIn ? 'Already checked in today' : 'Welcome — checked in') : 'Entry not allowed'}

@@ -7,6 +7,7 @@ import { SkeletonTable } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { gymAPI, getErrorMessage, type GymTrainer } from '@/lib/api';
 import { formatPKR, formatDate } from '@/lib/format';
+import { TrainerCardModal } from '@/components/id-card/TrainerCardModal';
 
 const empty = { fullName: '', phone: '', specialization: '', salary: '', email: '' };
 
@@ -17,6 +18,7 @@ export default function AdminTrainersPage() {
     const [open, setOpen] = useState(false);
     const [saving, setSaving] = useState(false);
     const [form, setForm] = useState(empty);
+    const [selected, setSelected] = useState<string | null>(null);
 
     const load = () => { setError(''); gymAPI.trainers().then(setTrainers).catch(e => setError(getErrorMessage(e))); };
     useEffect(load, []);
@@ -42,7 +44,7 @@ export default function AdminTrainersPage() {
                 <Card padding="sm" className="overflow-x-auto">
                     <table className="w-full text-sm min-w-[640px]">
                         <thead className="text-left text-zinc-400 border-b border-zinc-700">
-                            <tr>{['Name', 'Phone', 'Specialization', 'Salary', 'Joined', 'Members'].map(h => <th key={h} className="px-3 py-3 font-medium">{h}</th>)}</tr>
+                            <tr>{['Name', 'Phone', 'Specialization', 'Salary', 'Joined', 'Members', ''].map(h => <th key={h} className="px-3 py-3 font-medium">{h}</th>)}</tr>
                         </thead>
                         <tbody className="divide-y divide-zinc-700/60">
                             {trainers.map(t => (
@@ -53,12 +55,16 @@ export default function AdminTrainersPage() {
                                     <td className="px-3 py-3 tabular-nums text-zinc-300">{t.salary != null ? formatPKR(t.salary) : '—'}</td>
                                     <td className="px-3 py-3 tabular-nums text-zinc-300">{formatDate(t.hireDate)}</td>
                                     <td className="px-3 py-3 tabular-nums text-white">{t.memberCount}</td>
+                                    <td className="px-3 py-3 text-right">
+                                        <button type="button" onClick={() => setSelected(t.id)} className="text-sm text-zinc-300 underline hover:text-white">Card / edit</button>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
                 </Card>
             )}
+            {selected && <TrainerCardModal trainerId={selected} onClose={() => setSelected(null)} onSaved={load} />}
             <Modal isOpen={open} onClose={() => setOpen(false)} title="Add trainer">
                 <form onSubmit={submit} className="space-y-4">
                     <Input label="Full name" required value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} />

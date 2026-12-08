@@ -11,6 +11,7 @@ import { hashPassword } from '../utils/password.js';
 import { insertLifecycleRow } from '../utils/lifecycle.js';
 import { getConfigInt, getConfigValue } from './config.service.js';
 import { appendAudit } from './audit.service.js';
+import { getPhoto } from './photo.service.js';
 import { normalizePhone } from '../utils/pk.js';
 
 const TIMEZONE = 'Asia/Karachi';
@@ -123,7 +124,7 @@ export async function getMember(memberId: string) {
   const row = rows[0];
   if (!row) throw errors.notFound('Member');
   const payments = await listPayments({ memberId });
-  return { ...mapMember(row, today, reminderDays), payments };
+  return { ...mapMember(row, today, reminderDays), photo: await getPhoto(memberId), payments };
 }
 
 export type CreateMemberInput = {
@@ -430,7 +431,7 @@ async function assertTrainer(trainerId: string) {
 
 export async function listTrainers() {
   const rows = await query(sql`
-    SELECT u.id, u.full_name AS fullName, u.phone, u.email, u.is_active AS isActive,
+    SELECT u.id, t.employee_code AS code, u.full_name AS fullName, u.phone, u.email, u.is_active AS isActive,
            t.specialization, t.base_salary AS salary, DATE_FORMAT(t.hire_date, '%Y-%m-%d') AS hireDate,
            (SELECT COUNT(*) FROM members m WHERE m.assigned_trainer = u.id AND m.member_status = 'active') AS memberCount
     FROM trainers t JOIN users u ON u.id = t.user_id
@@ -438,6 +439,7 @@ export async function listTrainers() {
     ORDER BY u.full_name`);
   return rows.map(r => ({
     id: String(r.id),
+    code: String(r.code ?? ''),
     fullName: String(r.fullName),
     phone: (r.phone as string | null) ?? null,
     email: String(r.email ?? '').endsWith('@gym.local') ? null : (r.email as string | null),
@@ -479,6 +481,41 @@ export async function createTrainer(
     entityType: 'trainer', entityId: userId, detail: input.fullName,
   });
   return (await listTrainers()).find(t => t.id === userId);
+}
+
+export async function getTrainer(trainerId: string) {
+  const trainer = (await listTrainers()).find(t => t.id === trainerId);
+  if (!trainer) throw errors.notFound('Trainer');
+  return { ...trainer, photo: await getPhoto(trainerId) };
+}
+
+export async function updateTrainer(
+  trainerId: string,
+  input: { fullName?: string; phone?: string; specialization?: string; salary?: number },
+  actor: { id: string; label: string },
+) {
+  const before = await getTrainer(trainerId);
+  if (input.phone) {
+    const [dup] = await query(sql`SELECT id FROM users WHERE phone = ${input.phone} AND id <> ${trainerId} LIMIT 1`);
+    if (dup) throw errors.conflict('Another user already uses this phone number');
+  }
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`
+      UPDATE users SET full_name = ${input.fullName ?? before.fullName}, phone = ${input.phone ?? before.phone}
+      WHERE id = ${trainerId}`);
+    await tx.execute(sql`
+      UPDATE trainers SET specialization = ${input.specialization ?? before.specialization},
+             base_salary = ${input.salary ?? before.salary}
+      WHERE user_id = ${trainerId}`);
+  });
+  const salaryChange = input.salary !== undefined && input.salary !== before.salary
+    ? `salary: ${before.salary} -> ${input.salary}`
+    : undefined;
+  await appendAudit({
+    actorId: actor.id, actorLabel: actor.label, action: 'Trainer updated', category: 'trainer',
+    entityType: 'trainer', entityId: trainerId, detail: salaryChange,
+  });
+  return getTrainer(trainerId);
 }
 
 // ── WhatsApp reminders ───────────────────────────────────────────────────────
