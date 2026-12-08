@@ -222,11 +222,13 @@ export async function createMember(input: CreateMemberInput, actor: { id: string
 export type UpdateMemberInput = Partial<Omit<CreateMemberInput, 'firstPayment' | 'password' | 'joinDate'>> & {
   status?: 'active' | 'inactive' | 'suspended';
   nextDueDate?: string;
+  joinDate?: string;
 };
 
 export async function updateMember(memberId: string, input: UpdateMemberInput, actor: { id: string; label: string }) {
   const [existing] = await query(sql`
-    SELECT member_status AS status, monthly_fee AS monthlyFee, DATE_FORMAT(next_due_date, '%Y-%m-%d') AS nextDueDate
+    SELECT member_status AS status, monthly_fee AS monthlyFee, DATE_FORMAT(next_due_date, '%Y-%m-%d') AS nextDueDate,
+           DATE_FORMAT(join_date, '%Y-%m-%d') AS joinDate
     FROM members WHERE user_id = ${memberId} LIMIT 1`);
   if (!existing) throw errors.notFound('Member');
   if (input.phone) {
@@ -239,6 +241,7 @@ export async function updateMember(memberId: string, input: UpdateMemberInput, a
     if (dup) throw errors.conflict('Another member already uses this CNIC');
   }
   if (input.trainerId) await assertTrainer(input.trainerId);
+  if (input.joinDate && input.joinDate > todayYmd()) throw errors.badRequest('Joining date cannot be in the future');
 
   const userSets: SQL[] = [];
   if (input.fullName !== undefined) userSets.push(sql`full_name = ${input.fullName.trim()}`);
@@ -254,9 +257,10 @@ export async function updateMember(memberId: string, input: UpdateMemberInput, a
   if (input.trainerId !== undefined) memberSets.push(sql`assigned_trainer = ${input.trainerId || null}`);
   if (input.status !== undefined) memberSets.push(sql`member_status = ${input.status}`);
   if (input.nextDueDate !== undefined) memberSets.push(sql`next_due_date = ${input.nextDueDate}`);
+  if (input.joinDate !== undefined) memberSets.push(sql`join_date = ${input.joinDate}`);
   if (memberSets.length) await db.execute(sql`UPDATE members SET ${sql.join(memberSets, sql`, `)} WHERE user_id = ${memberId}`);
 
-  const changes = (['status', 'monthlyFee', 'nextDueDate'] as const)
+  const changes = (['status', 'monthlyFee', 'nextDueDate', 'joinDate'] as const)
     .filter(key => input[key] !== undefined && String(input[key]) !== String(existing[key]))
     .map(key => `${key}: ${String(existing[key])} -> ${String(input[key])}`);
   await appendAudit({
@@ -491,7 +495,7 @@ export async function getTrainer(trainerId: string) {
 
 export async function updateTrainer(
   trainerId: string,
-  input: { fullName?: string; phone?: string; specialization?: string; salary?: number },
+  input: { fullName?: string; phone?: string; email?: string; hireDate?: string; specialization?: string; salary?: number },
   actor: { id: string; label: string },
 ) {
   const before = await getTrainer(trainerId);
@@ -499,14 +503,20 @@ export async function updateTrainer(
     const [dup] = await query(sql`SELECT id FROM users WHERE phone = ${input.phone} AND id <> ${trainerId} LIMIT 1`);
     if (dup) throw errors.conflict('Another user already uses this phone number');
   }
+  if (input.email) {
+    const [dup] = await query(sql`SELECT id FROM users WHERE email = ${input.email} AND id <> ${trainerId} LIMIT 1`);
+    if (dup) throw errors.conflict('This email is already in use');
+  }
+  if (input.hireDate && input.hireDate > todayYmd()) throw errors.badRequest('Joining date cannot be in the future');
   await db.transaction(async (tx) => {
     await tx.execute(sql`
       UPDATE users SET full_name = ${input.fullName ?? before.fullName}, phone = ${input.phone ?? before.phone}
       WHERE id = ${trainerId}`);
     await tx.execute(sql`
       UPDATE trainers SET specialization = ${input.specialization ?? before.specialization},
-             base_salary = ${input.salary ?? before.salary}
+             base_salary = ${input.salary ?? before.salary}, hire_date = ${input.hireDate ?? before.hireDate}
       WHERE user_id = ${trainerId}`);
+    if (input.email) await tx.execute(sql`UPDATE users SET email = ${input.email} WHERE id = ${trainerId}`);
   });
   const salaryChange = input.salary !== undefined && input.salary !== before.salary
     ? `salary: ${before.salary} -> ${input.salary}`

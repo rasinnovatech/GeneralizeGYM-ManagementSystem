@@ -37,7 +37,7 @@ export default function MemberDetailPage({ params }: { params: Promise<{ id: str
     const [saving, setSaving] = useState(false);
     const [pay, setPay] = useState({ amount: '', months: '1', method: 'cash', note: '' });
     const [editOpen, setEditOpen] = useState(false);
-    const [edit, setEdit] = useState({ fullName: '', fatherName: '', phone: '', cnic: '', address: '', email: '', monthlyFee: '' });
+    const [edit, setEdit] = useState({ fullName: '', fatherName: '', phone: '', cnic: '', address: '', email: '', monthlyFee: '', joinDate: '', nextDueDate: '' });
     const [pwOpen, setPwOpen] = useState(false);
     const [newPw, setNewPw] = useState('');
 
@@ -64,6 +64,7 @@ export default function MemberDetailPage({ params }: { params: Promise<{ id: str
         setEdit({
             fullName: member.fullName, fatherName: member.fatherName ?? '', phone: member.phone ?? '', cnic: member.cnic ?? '',
             address: member.address ?? '', email: member.email ?? '', monthlyFee: String(member.monthlyFee),
+            joinDate: member.joinDate ?? '', nextDueDate: member.nextDueDate ?? '',
         });
         setEditOpen(true);
     };
@@ -72,7 +73,13 @@ export default function MemberDetailPage({ params }: { params: Promise<{ id: str
         e.preventDefault();
         setSaving(true);
         try {
-            setMember(await gymAPI.updateMember(id, { ...edit, monthlyFee: Number(edit.monthlyFee) }));
+            const { joinDate, nextDueDate, ...rest } = edit;
+            // Dates are sent only when changed, so saving a name never overwrites a due date moved by a new payment.
+            setMember(await gymAPI.updateMember(id, {
+                ...rest, monthlyFee: Number(edit.monthlyFee),
+                ...(joinDate && joinDate !== member?.joinDate && { joinDate }),
+                ...(nextDueDate && nextDueDate !== member?.nextDueDate && { nextDueDate }),
+            }));
             toast.success('Member updated');
             setEditOpen(false);
         } catch (err) { toast.error('Could not update member', getErrorMessage(err)); }
@@ -120,7 +127,7 @@ export default function MemberDetailPage({ params }: { params: Promise<{ id: str
                 badgeColor={member.feeStatus === 'overdue' ? 'red' : member.feeStatus === 'due_soon' ? 'amber' : 'green'}
                 actions={
                     <>
-                        <LoadingButton variant="secondary" icon={Pencil} onClick={openEdit}>Edit</LoadingButton>
+                        <LoadingButton variant="secondary" icon={Pencil} onClick={openEdit}>Edit details</LoadingButton>
                         <LoadingButton icon={Wallet} onClick={() => setPayOpen(true)}>Record payment</LoadingButton>
                     </>
                 }
@@ -200,6 +207,8 @@ export default function MemberDetailPage({ params }: { params: Promise<{ id: str
                         <Input label="CNIC" value={edit.cnic} onChange={e => setEdit({ ...edit, cnic: e.target.value })} />
                         <Input label="Monthly fee (Rs)" type="number" min={0} required value={edit.monthlyFee} onChange={e => setEdit({ ...edit, monthlyFee: e.target.value })} />
                         <Input label="Email (optional)" type="email" value={edit.email} onChange={e => setEdit({ ...edit, email: e.target.value })} />
+                        <Input label="Joining date" type="date" value={edit.joinDate} onChange={e => setEdit({ ...edit, joinDate: e.target.value })} />
+                        <Input label="Next due date" type="date" value={edit.nextDueDate} onChange={e => setEdit({ ...edit, nextDueDate: e.target.value })} />
                     </div>
                     <Input label="Address" value={edit.address} onChange={e => setEdit({ ...edit, address: e.target.value })} />
                     <div className="flex justify-end gap-3">

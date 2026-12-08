@@ -37,6 +37,7 @@ export const updateMemberSchema = z.object({
   trainerId: z.string().uuid().nullable().optional().or(z.literal('')).transform(v => v || null),
   status: z.enum(['active', 'inactive', 'suspended']).optional(),
   nextDueDate: ymd.optional(),
+  joinDate: ymd.optional(),
 });
 
 export const recordPaymentSchema = z.object({
@@ -81,6 +82,8 @@ export const photoSchema = z.object({
 export const updateTrainerSchema = z.object({
   fullName: z.string().trim().min(2).max(100).optional(),
   phone: phone.optional(),
+  email: z.string().trim().toLowerCase().email().optional(),
+  hireDate: ymd.optional(),
   specialization: z.string().trim().max(100).optional(),
   salary: z.coerce.number().min(0).max(10_000_000).optional(),
 });

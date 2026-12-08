@@ -7,7 +7,7 @@ import { SkeletonTable } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { gymAPI, getErrorMessage, type GymTrainer } from '@/lib/api';
 import { formatPKR, formatDate } from '@/lib/format';
-import { TrainerCardModal } from '@/components/id-card/TrainerCardModal';
+import Link from 'next/link';
 
 const empty = { fullName: '', phone: '', specialization: '', salary: '', email: '' };
 
@@ -18,7 +18,6 @@ export default function AdminTrainersPage() {
     const [open, setOpen] = useState(false);
     const [saving, setSaving] = useState(false);
     const [form, setForm] = useState(empty);
-    const [selected, setSelected] = useState<string | null>(null);
 
     const load = () => { setError(''); gymAPI.trainers().then(setTrainers).catch(e => setError(getErrorMessage(e))); };
     useEffect(load, []);
@@ -49,14 +48,14 @@ export default function AdminTrainersPage() {
                         <tbody className="divide-y divide-zinc-700/60">
                             {trainers.map(t => (
                                 <tr key={t.id}>
-                                    <td className="px-3 py-3 text-white font-medium">{t.fullName}</td>
+                                    <td className="px-3 py-3 font-medium"><Link href={`/admin/trainers/${t.id}`} className="text-white hover:underline">{t.fullName}</Link></td>
                                     <td className="px-3 py-3 tabular-nums text-zinc-300">{t.phone}</td>
                                     <td className="px-3 py-3 text-zinc-300">{t.specialization ?? '—'}</td>
                                     <td className="px-3 py-3 tabular-nums text-zinc-300">{t.salary != null ? formatPKR(t.salary) : '—'}</td>
                                     <td className="px-3 py-3 tabular-nums text-zinc-300">{formatDate(t.hireDate)}</td>
                                     <td className="px-3 py-3 tabular-nums text-white">{t.memberCount}</td>
                                     <td className="px-3 py-3 text-right">
-                                        <button type="button" onClick={() => setSelected(t.id)} className="text-sm text-zinc-300 underline hover:text-white">Card / edit</button>
+                                        <Link href={`/admin/trainers/${t.id}`} className="text-sm text-zinc-300 underline hover:text-white">View profile</Link>
                                     </td>
                                 </tr>
                             ))}
@@ -64,7 +63,6 @@ export default function AdminTrainersPage() {
                     </table>
                 </Card>
             )}
-            {selected && <TrainerCardModal trainerId={selected} onClose={() => setSelected(null)} onSaved={load} />}
             <Modal isOpen={open} onClose={() => setOpen(false)} title="Add trainer">
                 <form onSubmit={submit} className="space-y-4">
                     <Input label="Full name" required value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} />
