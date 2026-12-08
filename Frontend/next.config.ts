@@ -28,6 +28,10 @@ if (!process.env.BACKEND_URL) {
   throw new Error("BACKEND_URL is not set in the Frontend .env file.");
 }
 
+// A trailing slash would produce `//api/...`, which Vercel answers with a 308 back to
+// `/api/...` on the website's own domain: an endless redirect that breaks every API call.
+const backendUrl = process.env.BACKEND_URL.trim().replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
   // Trace production deps into `.next/standalone` — small image vs copying full `node_modules`
   // (avoids BuildKit "parent snapshot does not exist" failures on constrained VPS disks).
@@ -51,12 +55,20 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: `${process.env.BACKEND_URL}/api/:path*`,
+        destination: `${backendUrl}/api/:path*`,
       },
     ];
   },
   async headers() {
     return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
       {
         source: "/sw.js",
         headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],

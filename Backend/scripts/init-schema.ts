@@ -13,6 +13,7 @@ dotenv.config({ path: join(scriptDir, '..', '..', '.env') });
 dotenv.config({ path: join(scriptDir, '..', '.env') });
 import { readFileSync } from 'fs';
 import mysql from 'mysql2/promise';
+import { assertSafeDbTarget } from './guard-remote-db.js';
 
 const DB_HOST = process.env.DB_HOST;
 const DB_USER = process.env.DB_USER;
@@ -57,6 +58,7 @@ function reorderSchema(content: string): string {
 }
 
 async function init() {
+  assertSafeDbTarget();
   console.log('🔧 Initializing schema...');
   const schemaPath = getSchemaPath();
   console.log('   Schema:', schemaPath);

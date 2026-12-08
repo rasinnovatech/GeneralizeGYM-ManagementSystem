@@ -106,7 +106,7 @@ gym-api -> Settings -> Environment Variables -> set `FRONTEND_URL` to the gym-we
 ## Step 7 - Test like the client will
 - [ ] gym-web URL -> **Admin Login** -> `admin@gym.local` + your password
 - [ ] Admit a test member, record a payment, open the receipt
-- [ ] Member login (Member ID + phone number)
+- [ ] Open the member, set a portal password, then log in with the Member ID and that password
 - [ ] Fee Reminders opens WhatsApp
 - [ ] Delete the test member afterwards
 
@@ -123,6 +123,8 @@ gym-api -> Settings -> Environment Variables -> set `FRONTEND_URL` to the gym-we
 | Nightly lapse job never runs | `CRON_SECRET` missing on gym-api |
 
 ## Security
+- Never put the TiDB values in `Backend/.env` for daily work. The schema and seed scripts refuse non-local databases unless `ALLOW_REMOTE_DB=true` is set for that one command (needed for Step 3).
+- `ENABLE_SIMULATOR` and `ALLOW_ONLINE_PURCHASE` stay unset: both record data without a real payment or device.
 - Rotate (regenerate) the DB password, Redis token and JWT secrets after the demo if they were ever pasted in chat/screenshots.
 - Never keep secrets in comments inside `.env`, and never commit `.env`.
 - Free plans are for the demo. For the real gym, move to a paid plan so data is backed up.

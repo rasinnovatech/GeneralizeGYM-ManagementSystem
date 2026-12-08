@@ -170,11 +170,11 @@ export async function createMember(input: CreateMemberInput, actor: { id: string
   if (input.trainerId) await assertTrainer(input.trainerId);
 
   const joinDate = input.joinDate || todayYmd();
-  const password = input.password || phone.replace(/\D/g, '');
+  // Without an explicit password the account gets a random one; staff set it later if the member wants portal access.
+  const password = input.password || ids.qrSecret();
   const passwordHash = await hashPassword(password);
   const userId = ids.uuid();
   const paid = input.firstPayment && input.firstPayment.amount > 0 ? input.firstPayment : null;
-  const nextDue = paid ? addMonthsYmd(joinDate, paid.months) : joinDate;
 
   let code = '';
   for (let attempt = 1; ; attempt++) {
@@ -192,7 +192,7 @@ export async function createMember(input: CreateMemberInput, actor: { id: string
           INSERT INTO members (user_id, lifecycle_id, member_code, join_date, member_status, assigned_trainer,
                                father_name, address, monthly_fee, next_due_date, is_onboarded, onboarded_at)
           VALUES (${userId}, ${memberLc}, ${code}, ${joinDate}, 'active', ${input.trainerId ?? null},
-                  ${input.fatherName?.trim() || null}, ${input.address?.trim() || null}, ${input.monthlyFee}, ${nextDue}, 1, NOW())`);
+                  ${input.fatherName?.trim() || null}, ${input.address?.trim() || null}, ${input.monthlyFee}, ${joinDate}, 1, NOW())`);
       });
       break;
     } catch (err) {
@@ -209,7 +209,7 @@ export async function createMember(input: CreateMemberInput, actor: { id: string
   }
 
   if (paid) {
-    await recordPayment(userId, { ...paid, paidOn: joinDate, periodFrom: joinDate, note: 'Admission fee' }, actor, true);
+    await recordPayment(userId, { ...paid, paidOn: joinDate, periodFrom: joinDate, note: 'Admission fee' }, actor);
   }
   await appendAudit({
     actorId: actor.id, actorLabel: actor.label, action: 'Member admitted', category: 'member',
@@ -224,7 +224,9 @@ export type UpdateMemberInput = Partial<Omit<CreateMemberInput, 'firstPayment' |
 };
 
 export async function updateMember(memberId: string, input: UpdateMemberInput, actor: { id: string; label: string }) {
-  const [existing] = await query(sql`SELECT user_id FROM members WHERE user_id = ${memberId} LIMIT 1`);
+  const [existing] = await query(sql`
+    SELECT member_status AS status, monthly_fee AS monthlyFee, DATE_FORMAT(next_due_date, '%Y-%m-%d') AS nextDueDate
+    FROM members WHERE user_id = ${memberId} LIMIT 1`);
   if (!existing) throw errors.notFound('Member');
   if (input.phone) {
     input.phone = normalizePhone(input.phone);
@@ -253,9 +255,12 @@ export async function updateMember(memberId: string, input: UpdateMemberInput, a
   if (input.nextDueDate !== undefined) memberSets.push(sql`next_due_date = ${input.nextDueDate}`);
   if (memberSets.length) await db.execute(sql`UPDATE members SET ${sql.join(memberSets, sql`, `)} WHERE user_id = ${memberId}`);
 
+  const changes = (['status', 'monthlyFee', 'nextDueDate'] as const)
+    .filter(key => input[key] !== undefined && String(input[key]) !== String(existing[key]))
+    .map(key => `${key}: ${String(existing[key])} -> ${String(input[key])}`);
   await appendAudit({
     actorId: actor.id, actorLabel: actor.label, action: 'Member updated', category: 'member',
-    entityType: 'member', entityId: memberId,
+    entityType: 'member', entityId: memberId, detail: changes.join('; ') || undefined,
   });
   return getMember(memberId);
 }
@@ -266,38 +271,55 @@ export async function recordPayment(
   memberId: string,
   input: { amount: number; months: number; method: PaymentMethod; paidOn?: string; periodFrom?: string; note?: string },
   actor: { id: string; label: string },
-  skipDueUpdate = false,
 ) {
-  const [member] = await query(sql`
-    SELECT DATE_FORMAT(next_due_date, '%Y-%m-%d') AS nextDueDate, DATE_FORMAT(join_date, '%Y-%m-%d') AS joinDate,
-           member_status AS status
-    FROM members WHERE user_id = ${memberId} LIMIT 1`);
-  if (!member) throw errors.notFound('Member');
-
   const paidOn = input.paidOn || todayYmd();
   if (paidOn > todayYmd()) throw errors.badRequest('Payment date cannot be in the future');
-  // Normally the cycle continues from the current due date (due on the 20th stays the 20th).
-  // If the member had lapsed, or paid so late that the period would already be over, the new period starts today.
-  let periodFrom = input.periodFrom || (member.nextDueDate as string | null) || (member.joinDate as string | null) || paidOn;
-  if (!input.periodFrom && !skipDueUpdate && (member.status !== 'active' || addMonthsYmd(periodFrom, input.months) <= paidOn)) {
-    periodFrom = paidOn;
-  }
-  const periodTo = addMonthsYmd(periodFrom, input.months);
   const receiptNo = await nextReceiptNo();
   const paymentId = ids.uuid();
 
-  await db.execute(sql`
-    INSERT INTO fee_payments (id, member_id, amount, months, method, paid_on, period_from, period_to, receipt_no, note, received_by)
-    VALUES (${paymentId}, ${memberId}, ${input.amount}, ${input.months}, ${input.method}, ${paidOn},
-            ${periodFrom}, ${periodTo}, ${receiptNo}, ${input.note ?? null}, ${actor.id})`);
-  if (!skipDueUpdate) {
-    await db.execute(sql`UPDATE members SET next_due_date = ${periodTo}, member_status = 'active' WHERE user_id = ${memberId}`);
-  }
+  const period = await db.transaction(async (tx) => {
+    // Row lock: two clicks or two desks cannot extend the same due date at once.
+    const [rows] = (await tx.execute(sql`
+      SELECT DATE_FORMAT(next_due_date, '%Y-%m-%d') AS nextDueDate, DATE_FORMAT(join_date, '%Y-%m-%d') AS joinDate,
+             member_status AS status
+      FROM members WHERE user_id = ${memberId} FOR UPDATE`)) as unknown as [Row[], unknown];
+    const member = rows[0];
+    if (!member) throw errors.notFound('Member');
+
+    const [repeats] = (await tx.execute(sql`
+      SELECT id FROM fee_payments
+      WHERE member_id = ${memberId} AND amount = ${input.amount} AND months = ${input.months}
+        AND method = ${input.method} AND paid_on = ${paidOn}
+        AND created_at > NOW() - INTERVAL 30 SECOND
+      LIMIT 1 FOR UPDATE`)) as unknown as [Row[], unknown];
+    if (repeats.length) throw errors.conflict('This payment was just recorded. Check the payment list before trying again.');
+
+    // Normally the cycle continues from the current due date (due on the 20th stays the 20th).
+    // If the member had lapsed, or paid so late that the period would already be over, the new period starts today.
+    let periodFrom = input.periodFrom || (member.nextDueDate as string | null) || (member.joinDate as string | null) || paidOn;
+    if (!input.periodFrom && (member.status !== 'active' || addMonthsYmd(periodFrom, input.months) <= paidOn)) {
+      periodFrom = paidOn;
+    }
+    const periodTo = addMonthsYmd(periodFrom, input.months);
+
+    await tx.execute(sql`
+      INSERT INTO fee_payments (id, member_id, amount, months, method, paid_on, period_from, period_to, receipt_no, note, received_by)
+      VALUES (${paymentId}, ${memberId}, ${input.amount}, ${input.months}, ${input.method}, ${paidOn},
+              ${periodFrom}, ${periodTo}, ${receiptNo}, ${input.note ?? null}, ${actor.id})`);
+    // A payment reactivates a lapsed member but never lifts a suspension.
+    await tx.execute(sql`
+      UPDATE members SET next_due_date = ${periodTo},
+             member_status = IF(member_status = 'suspended', 'suspended', 'active')
+      WHERE user_id = ${memberId}`);
+    return { periodFrom, periodTo };
+  });
+
   await appendAudit({
     actorId: actor.id, actorLabel: actor.label, action: 'Fee payment recorded', category: 'payment',
-    entityType: 'member', entityId: memberId, detail: `${receiptNo} Rs ${input.amount} (${input.months} mo, ${input.method})`,
+    entityType: 'member', entityId: memberId,
+    detail: `${receiptNo} Rs ${input.amount} (${input.months} mo, ${input.method}) due ${period.periodTo}`,
   });
-  return { id: paymentId, receiptNo, periodFrom, periodTo };
+  return { id: paymentId, receiptNo, ...period };
 }
 
 export async function listPayments(opts: { memberId?: string; limit?: number }) {
@@ -443,7 +465,7 @@ export async function createTrainer(
   const userId = ids.uuid();
   const userLc = await insertLifecycleRow();
   const trainerLc = await insertLifecycleRow();
-  const passwordHash = await hashPassword(input.password || trainerPhone);
+  const passwordHash = await hashPassword(input.password || ids.qrSecret());
   await db.transaction(async (tx) => {
     await tx.execute(sql`
       INSERT INTO users (id, lifecycle_id, full_name, email, phone, role, password_hash, email_verified, employee_code, hire_date)
@@ -606,8 +628,6 @@ export async function checkInMember(rawCode: string, actor: { id: string; label:
   const member = await getMember(String(row.id));
 
   const today = todayYmd();
-  const reminderDays = await getConfigInt('reminder_days_before', 2);
-  void reminderDays;
   if (member.status !== 'active') {
     return { allowed: false, reason: 'Membership is inactive. Fee must be paid to re-activate.', alreadyCheckedIn: false, member };
   }

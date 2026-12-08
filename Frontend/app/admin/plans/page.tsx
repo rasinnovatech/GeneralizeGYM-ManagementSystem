@@ -1,5 +1,6 @@
 'use client';
 
+import { formatPKR } from '@/lib/format';
 import { useEffect, useState } from 'react';
 import { CreditCard, Plus, Edit2, Check } from 'lucide-react';
 import {
@@ -162,7 +163,7 @@ export default function AdminPlansPage() {
                                 <p className="text-zinc-500 text-xs capitalize">{plan.billing} billing</p>
                             </div>
                             <div className="text-right">
-                                <p className="text-white font-bold">${Number(plan.price).toLocaleString('en-US')}</p>
+                                <p className="text-white font-bold">{formatPKR(Number(plan.price))}</p>
                                 <p className="text-zinc-500 text-xs">/ {plan.durationDays >= 360 ? 'year' : 'month'}</p>
                             </div>
                         </div>
@@ -221,7 +222,7 @@ export default function AdminPlansPage() {
                     />
                     <Input
                         id="plan-price"
-                        label="Price (USD)"
+                        label="Price (Rs)"
                         type="number"
                         placeholder="50"
                         value={formData.price}

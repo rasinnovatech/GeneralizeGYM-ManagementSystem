@@ -57,7 +57,8 @@ export function proxy(request: NextRequest) {
   // `/simulate` is a public wallboard-like route and must never be auth-gated
   // or role-redirected, regardless of whether cookies are present.
   if (pathname === '/simulate' || pathname.startsWith('/simulate/')) {
-    return NextResponse.next();
+    if (process.env.ENABLE_SIMULATOR === 'true') return NextResponse.next();
+    return NextResponse.redirect(new URL('/', request.url));
   }
 
   // Helper: is this path under a given prefix?

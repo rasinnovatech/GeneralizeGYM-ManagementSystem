@@ -37,8 +37,12 @@ if [ "$DB_CHECK" = "EMPTY" ]; then
   npx tsx scripts/init-schema.ts
 
   echo "Seeding database..."
-  # Use tsx to run the seed script since it's TypeScript
-  npx tsx scripts/seed.ts
+  # Demo data has publicly known passwords: only on request. Otherwise create just the admin.
+  if [ "$SEED_DEMO" = "true" ]; then
+    npx tsx scripts/seed.ts
+  else
+    npx tsx scripts/seed-poc.ts
+  fi
 else
   echo "Database schema already exists. Skipping migration and seed."
 fi

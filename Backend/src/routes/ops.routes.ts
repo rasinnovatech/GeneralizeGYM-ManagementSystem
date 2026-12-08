@@ -1,8 +1,12 @@
 import { Router } from 'express';
 import { authenticate, authorize, optionalAuthenticate } from '../middleware/auth.js';
+import { requireFlag } from '../middleware/feature-flag.js';
 import * as ops from '../controllers/ops.controller.js';
 
 const router = Router();
+
+// Simulator endpoints write real data without a real payment or device: off by default.
+router.use('/simulate', requireFlag('ENABLE_SIMULATOR'));
 
 // Public simulation endpoints (independent from auth/session)
 router.get('/simulate/public/bootstrap', ops.publicSimulationBootstrap);
@@ -42,7 +46,8 @@ router.patch('/subscriptions/plans/:id', authorize('admin', 'manager'), ops.upda
 // Member subscriptions
 router.get('/subscriptions/me', authorize('member'), ops.getMySubscriptions);
 router.get('/subscriptions', authorize('admin', 'manager'), ops.listAllSubscriptions);
-router.post('/subscriptions/purchase', authorize('member'), ops.purchaseSubscription);
+// Records a completed payment without collecting money: off until a payment gateway exists.
+router.post('/subscriptions/purchase', authorize('member'), requireFlag('ALLOW_ONLINE_PURCHASE'), ops.purchaseSubscription);
 
 // Payments
 router.get('/payments/me', authorize('member'), ops.getMyPayments);

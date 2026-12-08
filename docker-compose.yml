@@ -39,6 +39,8 @@ services:
       GEMINI_MODEL:         ${GEMINI_MODEL}
       GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL}
       RAG_SERVICE_URL:      ${RAG_SERVICE_URL:-}
+      POC_ADMIN_EMAIL:      ${POC_ADMIN_EMAIL:-admin@gym.local}
+      POC_ADMIN_PASSWORD:   ${POC_ADMIN_PASSWORD:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     healthcheck:

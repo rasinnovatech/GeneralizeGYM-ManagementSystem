@@ -382,7 +382,9 @@ export const doorScanAccess = asyncHandler(async (req: AuthRequest, res: Respons
   res.json(response.success(await opsService.doorScanAccess(user.id, token, code), 'Door access processed'));
 });
 export const updateUser = asyncHandler(async (req: AuthRequest, res: Response) => {
-  res.json(response.success(await opsService.updateUser(req.params.id, req.body), 'User updated'));
+  const user = requireUser(req);
+  const actor = { id: user.id, role: user.role as Role, label: user.fullName };
+  res.json(response.success(await opsService.updateUser(String(req.params.id), req.body, actor), 'User updated'));
 });
 
 export const listMembers = asyncHandler(async (_req: AuthRequest, res: Response) => {

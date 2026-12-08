@@ -46,6 +46,7 @@ import { errors } from '../utils/errors.js';
 import { hashPassword } from '../utils/password.js';
 import { assertMemberCanPurchaseSubscription } from './auth.service.js';
 import * as audit from './audit.service.js';
+import { toPublicUser } from '../utils/public-user.js';
 import { finalizeReportPayload } from './report.service.js';
 import { assertValidReportDates } from '../utils/report-dates.js';
 import { getConfigValue, getConfigInt } from './config.service.js';
@@ -1040,6 +1041,11 @@ export async function checkIn(userId: string) {
   if (!person) throw errors.notFound('User');
 
   if (person.role === 'member') {
+    const [fee] = await db
+      .select({ status: members.memberStatus, nextDueDate: members.nextDueDate })
+      .from(members)
+      .where(eq(members.userId, userId))
+      .limit(1);
     const [sub] = await db
       .select({ status: subscriptions.status })
       .from(subscriptions)
@@ -1047,7 +1053,10 @@ export async function checkIn(userId: string) {
       .where(eq(subscriptions.memberId, userId))
       .orderBy(desc(subLc.createdAt))
       .limit(1);
-    if (!sub || !['active', 'grace_period'].includes(sub.status)) {
+    const allowed = fee?.nextDueDate
+      ? fee.status === 'active'
+      : Boolean(sub && ['active', 'grace_period'].includes(sub.status));
+    if (!allowed) {
       const deniedId = ids.uuid();
       const vLc = await insertLifecycleRow();
       await db.insert(visits).values({
@@ -2846,7 +2855,7 @@ export async function listUsersByRole(role?: Role) {
     .where(cond!)
     .orderBy(desc(userLc.createdAt));
   return rows.map(({ u, m, accountCreatedAt }) => ({
-    ...u,
+    ...toPublicUser(u),
     memberStatus: m?.memberStatus ?? null,
     joinDate: m?.joinDate ?? null,
     accountCreatedAt,
@@ -2997,13 +3006,20 @@ export async function createUser(
       detail: `${input.role} ${input.email}`,
     });
   }
-  return row;
+  return row ? toPublicUser(row) : row;
 }
 
 export async function updateUser(
   userId: string,
   input: Partial<{ fullName: string; phone: string; isActive: boolean; role: Role; memberStatus: 'active' | 'inactive' | 'suspended' }>,
+  actor: { id: string; role: Role; label: string },
 ) {
+  const [before] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!before) throw errors.notFound('User');
+  if (actor.role !== 'admin') {
+    if (before.role === 'admin' || before.role === 'manager') throw errors.forbidden('Only an admin can edit staff accounts');
+    if (input.role !== undefined && input.role !== before.role) throw errors.forbidden('Only an admin can change roles');
+  }
   const userPatch: Partial<typeof users.$inferInsert> = {};
   if (input.fullName !== undefined) userPatch.fullName = input.fullName;
   if (input.phone !== undefined) userPatch.phone = input.phone;
@@ -3017,7 +3033,16 @@ export async function updateUser(
   }
   const [row] = await db.select().from(users).where(eq(users.id, userId));
   if (!row) throw errors.notFound('User');
-  return row;
+  await audit.appendAudit({
+    actorId: actor.id,
+    actorLabel: actor.label,
+    action: 'user_updated',
+    category: 'security',
+    entityType: 'user',
+    entityId: userId,
+    detail: `role ${before.role}->${row.role}, active ${before.isActive}->${row.isActive}, memberStatus ${input.memberStatus ?? 'unchanged'}`,
+  });
+  return toPublicUser(row);
 }
 
 export async function listMembers() {
@@ -3029,7 +3054,7 @@ export async function listMembers() {
     .where(and(eq(users.role, 'member'), isNull(userLc.deletedAt)))
     .orderBy(desc(userLc.createdAt));
   return rows.map(({ u, m }) => ({
-    ...u,
+    ...toPublicUser(u),
     memberCode: m.memberCode,
     memberStatus: m.memberStatus,
     joinDate: m.joinDate,

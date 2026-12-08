@@ -22,11 +22,7 @@ export function parseIsoDateOnly(s: string): { y: number; m: number; d: number }
 
 /** Local calendar today as YYYY-MM-DD (aligns with gym operators picking dates in the UI). */
 export function todayLocalYmd(): string {
-  const n = new Date();
-  const y = n.getFullYear();
-  const mo = String(n.getMonth() + 1).padStart(2, '0');
-  const d = String(n.getDate()).padStart(2, '0');
-  return `${y}-${mo}-${d}`;
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
 }
 
 function minAllowedYmd(): string {

@@ -1,5 +1,6 @@
 'use client';
 
+import { formatPKR } from '@/lib/format';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, CreditCard, DoorClosed, DoorOpen, RefreshCw, Router, XCircle } from 'lucide-react';
 import { Card, LoadingButton } from '@/components/ui/SharedComponents';
@@ -268,7 +269,7 @@ export default function SimulatePage() {
             <p className="text-xs text-zinc-500">Recent settlements: {recentPayments.length}</p>
             {recentPayments.slice(0, 3).map((row) => (
               <div key={row.id} className="rounded-lg border border-zinc-800 px-3 py-2 text-xs text-zinc-300">
-                {row.paymentMethod ?? 'online'} • {row.status ?? 'completed'} • ${Number(row.amount ?? 0).toLocaleString('en-US')}
+                {row.paymentMethod ?? 'online'} • {row.status ?? 'completed'} • {formatPKR(Number(row.amount ?? 0))}
               </div>
             ))}
           </div>

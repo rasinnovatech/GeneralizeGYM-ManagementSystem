@@ -1,5 +1,6 @@
 'use client';
 
+import { formatPKR } from '@/lib/format';
 import { Card } from '@/components/ui/SharedComponents';
 import { cn } from '@/lib/utils';
 import { reportSectionCard, reportTableBodyRow, reportTableCell, reportTableCellHead, reportTableHeadRow } from '@/components/reports/reportTheme';
@@ -76,7 +77,7 @@ export function DirectReportTables({ data }: { data: any }) {
                                 {d.payments.map((r: any, i: number) => (
                                     <tr key={i} className={reportTableBodyRow}>
                                         <td className={cn(reportTableCell, 'text-zinc-300 whitespace-nowrap')}>{r.paymentDate}</td>
-                                        <td className={cn(reportTableCell, 'text-right text-white')}>${Number(r.amount).toLocaleString('en-US')}</td>
+                                        <td className={cn(reportTableCell, 'text-right text-white')}>{formatPKR(Number(r.amount))}</td>
                                         <td className={cn(reportTableCell, 'text-zinc-400 capitalize px-2')}>{String(r.paymentMethod ?? '').replace('_', ' ')}</td>
                                         <td className={cn(reportTableCell, 'text-zinc-300')}>{r.memberName ?? '—'}</td>
                                         <td className={cn(reportTableCell, 'text-zinc-400')}>{r.planName ?? '—'}</td>

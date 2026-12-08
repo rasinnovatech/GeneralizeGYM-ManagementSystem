@@ -10,6 +10,8 @@ import { fileURLToPath } from 'url';
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: join(scriptDir, '..', '..', '.env') });
 dotenv.config({ path: join(scriptDir, '..', '.env') });
+import { assertSafeDbTarget } from './guard-remote-db.js';
+assertSafeDbTarget();
 
 import { db } from '../src/config/database.js';
 import {

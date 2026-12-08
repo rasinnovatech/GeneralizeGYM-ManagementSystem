@@ -1,5 +1,6 @@
 'use client';
 
+import { formatPKR } from '@/lib/format';
 import { useEffect, useState } from 'react';
 import { Tag, Plus, Pencil, ToggleLeft, ToggleRight } from 'lucide-react';
 import { PageHeader, Card, Modal, Input, Select, LoadingButton } from '@/components/ui/SharedComponents';
@@ -110,7 +111,7 @@ export default function AdminPromotionsPage() {
     };
 
     const formatDiscount = (p: Promotion) =>
-        p.discountType === 'percentage' ? `${Number(p.discountValue)}%` : `$${Number(p.discountValue).toLocaleString('en-US')}`;
+        p.discountType === 'percentage' ? `${Number(p.discountValue)}%` : `${formatPKR(Number(p.discountValue))}`;
 
     const formatDate = (d: string | null) => d ? String(d).slice(0, 10) : '—';
 
@@ -208,14 +209,14 @@ export default function AdminPromotionsPage() {
                         label="Discount Type"
                         options={[
                             { value: 'percentage', label: 'Percentage (%)' },
-                            { value: 'fixed', label: 'Fixed Amount (USD)' },
+                            { value: 'fixed', label: 'Fixed Amount (Rs)' },
                         ]}
                         value={form.discountType}
                         onChange={e => setForm(f => ({ ...f, discountType: e.target.value as 'percentage' | 'fixed' }))}
                     />
                     <Input
                         id="promo-discount-value"
-                        label={form.discountType === 'percentage' ? 'Discount %' : 'Discount Amount (USD)'}
+                        label={form.discountType === 'percentage' ? 'Discount %' : 'Discount Amount (Rs)'}
                         type="number"
                         value={form.discountValue}
                         onChange={e => setForm(f => ({ ...f, discountValue: e.target.value }))}

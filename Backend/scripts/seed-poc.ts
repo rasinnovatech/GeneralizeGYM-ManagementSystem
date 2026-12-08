@@ -8,6 +8,8 @@ import { fileURLToPath } from 'url';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: join(scriptDir, '..', '.env') });
+import { assertSafeDbTarget } from './guard-remote-db.js';
+assertSafeDbTarget();
 
 import { sql } from 'drizzle-orm';
 import { db } from '../src/config/database.js';
@@ -17,6 +19,10 @@ import { insertLifecycleRow } from '../src/utils/lifecycle.js';
 
 const ADMIN_EMAIL = process.env.POC_ADMIN_EMAIL ?? 'admin@gym.local';
 const ADMIN_PASSWORD = process.env.POC_ADMIN_PASSWORD ?? 'Admin@12345';
+if (process.env.NODE_ENV === 'production' && !process.env.POC_ADMIN_PASSWORD) {
+  console.error('Set POC_ADMIN_PASSWORD before creating the production admin.');
+  process.exit(1);
+}
 
 async function main() {
   const lifecycleId = await insertLifecycleRow();

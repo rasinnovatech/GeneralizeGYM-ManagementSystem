@@ -1,9 +1,7 @@
 name: Deploy to Production
 
+# Manual only: this fork deploys through Vercel, and this workflow targets the original author's server.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:

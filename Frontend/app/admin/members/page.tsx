@@ -149,7 +149,7 @@ export default function AdminMembersPage() {
                         <Input label="Email (optional)" type="email" value={form.email} onChange={e => set('email', e.target.value)} />
                     </div>
                     <Textarea label="Address" rows={2} value={form.address} onChange={e => set('address', e.target.value)} />
-                    <Input label="Portal password" placeholder="Leave empty to use the mobile number" value={form.password} onChange={e => set('password', e.target.value)} />
+                    <Input label="Portal password" placeholder="Leave empty for no portal login" value={form.password} onChange={e => set('password', e.target.value)} />
 
                     <div className="rounded-xl border border-zinc-700 p-4 space-y-3">
                         <label className="flex items-center gap-2 text-sm text-white">
