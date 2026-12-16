@@ -88,12 +88,14 @@ CREATE TABLE IF NOT EXISTS `users` (
   `designation`      VARCHAR(100)  DEFAULT NULL,
   `base_salary`      DECIMAL(10,2) DEFAULT NULL,
   `is_key_holder`    TINYINT(1)    NOT NULL DEFAULT 0,
+  `gym_id`           VARCHAR(36)   NOT NULL DEFAULT 'default-gym',
 
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_email`         (`email`),
   UNIQUE KEY `uq_user_lifecycle` (`lifecycle_id`),
   UNIQUE KEY `uq_employee_code_users` (`employee_code`),
   INDEX `idx_role`              (`role`),
+  INDEX `idx_users_gym`          (`gym_id`, `role`),
   INDEX `idx_active`            (`is_active`, `role`),
 
   CONSTRAINT `fk_users_lifecycle` FOREIGN KEY (`lifecycle_id`) REFERENCES `entity_lifecycle`(`id`) ON DELETE RESTRICT
@@ -679,3 +681,60 @@ CREATE TABLE IF NOT EXISTS `user_photos` (
   PRIMARY KEY (`user_id`),
   CONSTRAINT `fk_photo_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- MULTI-TENANT PLATFORM LAYER
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS `gyms` (
+  `id`          VARCHAR(36)  NOT NULL,
+  `code`        VARCHAR(20)  NOT NULL,
+  `name`        VARCHAR(150) NOT NULL,
+  `owner_name`  VARCHAR(100) NOT NULL,
+  `phone`       VARCHAR(20)  DEFAULT NULL,
+  `email`       VARCHAR(255) DEFAULT NULL,
+  `city`        VARCHAR(80)  DEFAULT NULL,
+  `address`     VARCHAR(255) DEFAULT NULL,
+  `status`      ENUM('active','suspended','deleted') NOT NULL DEFAULT 'active',
+  `paid_until`  DATE         DEFAULT NULL,
+  `created_at`  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `deleted_at`  TIMESTAMP    NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_gym_code` (`code`),
+  INDEX `idx_gym_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `platform_admins` (
+  `id`              VARCHAR(36)  NOT NULL,
+  `email`           VARCHAR(255) NOT NULL,
+  `full_name`       VARCHAR(100) NOT NULL,
+  `password_hash`   VARCHAR(255) NOT NULL,
+  `is_active`       TINYINT(1)   NOT NULL DEFAULT 1,
+  `failed_attempts` TINYINT      NOT NULL DEFAULT 0,
+  `locked_until`    TIMESTAMP    NULL DEFAULT NULL,
+  `created_at`      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_platform_email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `admin_access_keys` (
+  `id`                 VARCHAR(36) NOT NULL,
+  `gym_id`             VARCHAR(36) NOT NULL,
+  `user_id`            VARCHAR(36) NOT NULL,
+  `key_hash`           CHAR(64)    NOT NULL,
+  `status`             ENUM('issued','active','expired','revoked') NOT NULL DEFAULT 'issued',
+  `issued_by`          VARCHAR(36) NOT NULL,
+  `issued_at`          TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `use_by`             TIMESTAMP   NOT NULL,
+  `activated_at`       TIMESTAMP   NULL DEFAULT NULL,
+  `session_expires_at` TIMESTAMP   NULL DEFAULT NULL,
+  `ended_at`           TIMESTAMP   NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_key_hash` (`key_hash`),
+  INDEX `idx_key_user` (`user_id`, `status`),
+  INDEX `idx_key_gym` (`gym_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `gyms` (`id`, `code`, `name`, `owner_name`, `status`)
+VALUES ('default-gym', 'MAIN', 'Main Gym', 'Owner', 'active');
+

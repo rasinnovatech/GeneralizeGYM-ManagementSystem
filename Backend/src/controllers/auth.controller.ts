@@ -189,7 +189,12 @@ export const getProfileCover = asyncHandler(async (req: AuthRequest, res: Respon
 });
 
 export const changePassword = asyncHandler(async (req: AuthRequest, res: Response) => {
-  await authService.changePassword(req.user!.id, req.body as ChangePasswordInput);
+  const keepSession = await authService.changePassword(req.user!.id, req.body as ChangePasswordInput);
+  if (keepSession) {
+    // Admin sessions are backed by a one-time key, so ending this one would lock the admin out.
+    res.json(response.success(null, 'Password changed.'));
+    return;
+  }
   clearAuthCookies(res); // Force re-login on all devices
   res.json(response.success(null, 'Password changed. Please log in again.'));
 });

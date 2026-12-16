@@ -20,6 +20,7 @@ import { sendEmail, generateVerifyEmailHTML, generateResetPasswordHTML, generate
 import { setRefreshToken, getRefreshToken, consumeRefreshToken, deleteRefreshToken, deleteAllUserTokens } from '../utils/redis.js';
 import { uploadFile } from '../utils/oci-storage.js';
 import { getConfigInt } from './config.service.js';
+import { assertGymUsable, assertKeySessionValid, consumeAdminKey, expireKeysOnLogout } from './platform.service.js';
 import type {
   LoginInput,
   RegisterInput,
@@ -56,13 +57,16 @@ interface TokenPayload {
   role: string;
   fullName: string;
   emailVerified: boolean;
+  gymId: string;
+  /** Admin only: access key backing the session. */
+  kid?: string;
 }
 
 async function generateTokens(payload: TokenPayload): Promise<TokenPair> {
   const accessToken = jwt.sign(payload, env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
   const jti = nanoid(32);
   const refreshToken = jwt.sign(
-    { sub: payload.sub, jti, type: 'refresh' },
+    { sub: payload.sub, jti, type: 'refresh', ...(payload.kid && { kid: payload.kid }) },
     env.JWT_REFRESH_SECRET,
     { expiresIn: '7d' },
   );
@@ -106,6 +110,7 @@ export async function login(input: LoginInput): Promise<AuthResult> {
   }
 
   if (!person.isActive) throw errors.forbidden('Account is deactivated');
+  await assertGymUsable(person.gymId);
   if (person.role === 'trainer' || person.role === 'manager') {
     throw errors.forbidden('This account type has no portal access in this version. Please contact the admin.');
   }
@@ -131,12 +136,17 @@ export async function login(input: LoginInput): Promise<AuthResult> {
     .set({ failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date() })
     .where(eq(users.id, person.id));
 
+  // Gym admins also need the one-session key from the platform team.
+  const keyId = person.role === 'admin' ? await consumeAdminKey(person.id, person.gymId, input.accessKey) : undefined;
+
   const tokens = await generateTokens({
     sub: person.id,
     email: person.email,
     role: person.role,
     fullName: person.fullName,
     emailVerified: person.emailVerified,
+    gymId: person.gymId,
+    kid: keyId,
   });
 
   let isOnboarded: boolean | undefined;
@@ -219,6 +229,7 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
     role: 'member',
     fullName: input.fullName,
     emailVerified: true,
+    gymId: 'default-gym',
   });
 
   return {
@@ -244,7 +255,7 @@ export async function refresh(refreshToken: string): Promise<AuthResult> {
     throw errors.unauthorized('No refresh token');
   }
 
-  let decoded: { sub: string; jti: string; type: string };
+  let decoded: { sub: string; jti: string; type: string; kid?: string };
   try {
     decoded = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET) as any;
   } catch (err) {
@@ -283,6 +294,8 @@ export async function refresh(refreshToken: string): Promise<AuthResult> {
 
   const person = row?.person;
   if (!person) throw errors.unauthorized('User not found');
+  await assertGymUsable(person.gymId);
+  if (person.role === 'admin') await assertKeySessionValid(decoded.kid, person.id);
 
   const tokens = await generateTokens({
     sub: person.id,
@@ -290,6 +303,8 @@ export async function refresh(refreshToken: string): Promise<AuthResult> {
     role: person.role,
     fullName: person.fullName,
     emailVerified: person.emailVerified,
+    gymId: person.gymId,
+    kid: person.role === 'admin' ? decoded.kid : undefined,
   });
 
   let isOnboarded: boolean | undefined;
@@ -325,16 +340,25 @@ export async function refresh(refreshToken: string): Promise<AuthResult> {
 
 export async function logout(refreshToken: string | undefined): Promise<void> {
   if (!refreshToken) return;
-  const decoded = jwt.decode(refreshToken) as { sub?: string; jti?: string; type?: string } | null;
+  // Verify the signature (an expired token is fine): an unsigned claim must not be able to end someone's key.
+  type LogoutClaims = { sub?: string; jti?: string; type?: string };
+  let decoded: LogoutClaims | null = null;
+  try {
+    decoded = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET, { ignoreExpiration: true }) as LogoutClaims;
+  } catch {
+    return;
+  }
   if (!decoded?.sub || decoded.type !== 'refresh') return;
   try {
     await deleteAllUserTokens(decoded.sub);
+    await expireKeysOnLogout(decoded.sub); // signing out ends the key: a new one is needed to come back
   } catch (err) {
     console.error(`Logout Redis cleanup failed for user ${decoded.sub} (non-fatal):`, err);
   }
 }
 
-export async function changePassword(userId: string, input: ChangePasswordInput): Promise<void> {
+/** Returns true when the caller should stay signed in (admins would otherwise burn their key). */
+export async function changePassword(userId: string, input: ChangePasswordInput): Promise<boolean> {
   const validation = validatePassword(input.newPassword);
   if (!validation.valid) throw errors.validation('Invalid password', validation.errors);
 
@@ -346,7 +370,9 @@ export async function changePassword(userId: string, input: ChangePasswordInput)
 
   const newHash = await hashPassword(input.newPassword);
   await db.update(users).set({ passwordHash: newHash }).where(eq(users.id, userId));
+  if (person.role === 'admin') return true;
   await deleteAllUserTokens(userId);
+  return false;
 }
 
 export async function getProfile(userId: string) {

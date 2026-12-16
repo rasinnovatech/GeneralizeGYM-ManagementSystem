@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, Suspense } from 'react';
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { authAPI, getErrorMessage } from "@/lib/api";
-import { Mail, Lock, Loader2, CheckCircle } from "lucide-react";
+import { Mail, Lock, Loader2, CheckCircle, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth, dashboardPathForRole, type Role } from "@/context/AuthContext";
 
@@ -15,6 +15,9 @@ import { useAuth, dashboardPathForRole, type Role } from "@/context/AuthContext"
 function LoginForm() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [accessKey, setAccessKey] = useState('');
+    // Gym admins also need the one-session key from the platform team.
+    const [keyRequired, setKeyRequired] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
@@ -29,6 +32,8 @@ function LoginForm() {
     )
         ? (roleFromQuery as Role)
         : null;
+
+    const showKeyField = roleForUi === 'admin' || keyRequired;
 
     const roleLabel = roleForUi
         ? roleForUi.charAt(0).toUpperCase() + roleForUi.slice(1)
@@ -79,7 +84,7 @@ function LoginForm() {
         setError('');
 
         try {
-            const response = await authAPI.login(email, password);
+            const response = await authAPI.login(email, password, accessKey);
             const { user: responseUser } = response.data.data;
 
             // Update client state only; redirect is handled by useEffect below so it runs after state commit (avoids empty dashboard).
@@ -99,6 +104,7 @@ function LoginForm() {
             console.error('Login failed:', err);
             const msg = getErrorMessage(err);
             setError(msg);
+            if (/access key/i.test(msg)) setKeyRequired(true);
             // On 429, avoid immediate retries that worsen rate-limit lockout
             if (typeof err === 'object' && err !== null && 'response' in err && (err as { response?: { status?: number } }).response?.status === 429) {
                 setCooldownUntil(Date.now() + 60_000); // 1 min
@@ -200,6 +206,27 @@ function LoginForm() {
                                 />
                             </div>
                         </div>
+
+                        {showKeyField && (
+                            <div className="space-y-2">
+                                <label htmlFor="login-key" className="block text-sm font-medium text-zinc-300">Admin access key</label>
+                                <div className="relative group">
+                                    <KeyRound className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-red-500 transition-colors pointer-events-none" size={18} />
+                                    <input
+                                        id="login-key"
+                                        type="text"
+                                        value={accessKey}
+                                        onChange={(e) => setAccessKey(e.target.value)}
+                                        className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-4 text-white placeholder-zinc-500 font-mono tracking-wider focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all"
+                                        placeholder="XXXXX-XXXXX-XXXXX-XXXXX"
+                                        autoComplete="off"
+                                        spellCheck={false}
+                                        required
+                                    />
+                                </div>
+                                <p className="text-xs text-zinc-500">One key per sign-in. After you sign out, ask support for a new one.</p>
+                            </div>
+                        )}
 
                         <button
                             id="login-submit"

@@ -9,6 +9,7 @@ import authRoutes from './routes/auth.routes.js';
 import opsRoutes from './routes/ops.routes.js';
 import aiRoutes from './routes/ai.routes.js';
 import gymRoutes from './routes/gym.routes.js';
+import platformRoutes from './routes/platform.routes.js';
 
 const app = express();
 
@@ -46,6 +47,7 @@ app.use('/api/auth', apiRateLimiter, authRoutes);
 app.use('/api/ops', apiRateLimiter, opsRoutes);
 app.use('/api/ai', apiRateLimiter, aiRoutes);
 app.use('/api/gym', apiRateLimiter, gymRoutes);
+app.use('/api/platform', apiRateLimiter, platformRoutes);
 
 // Error handling
 app.use(notFound);

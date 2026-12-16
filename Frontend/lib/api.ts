@@ -41,6 +41,7 @@ apiClient.interceptors.response.use(
       original._noRetry ||
       original.url?.includes('/auth/refresh') ||
       original.url?.includes('/auth/login') ||
+      original.url?.includes('/platform/') ||
       original.url?.includes('/auth/register')
     ) {
       return Promise.reject(error);
@@ -93,6 +94,50 @@ apiClient.interceptors.response.use(
 );
 
 // ── Auth API ──────────────────────────────────────────────────────────────────
+// ── Platform (super admin) API ────────────────────────────────────────────────
+export type PlatformGym = {
+  id: string;
+  code: string;
+  name: string;
+  ownerName: string;
+  phone: string | null;
+  email: string | null;
+  city: string | null;
+  status: 'active' | 'suspended' | 'deleted';
+  paidUntil: string | null;
+  createdAt: string;
+  memberCount: number;
+  keyState: 'none' | 'waiting_for_login' | 'in_session';
+  sessionExpiresAt: string | null;
+};
+
+export type NewGymInput = {
+  gym: { name: string; phone?: string; email?: string; city?: string; address?: string; paidUntil?: string };
+  admin: { fullName: string; email: string; phone?: string; nicNumber?: string };
+};
+
+export type NewGymResult = {
+  gym: { id: string; code: string; name: string };
+  admin: { id: string; email: string; fullName: string };
+  credentials: { temporaryPassword: string; accessKey: string; keyUsableUntil: string };
+};
+
+export type RegeneratedKey = { adminEmail: string; accessKey: string; keyUsableUntil: string };
+
+export const platformAPI = {
+  login: (email: string, password: string) => apiClient.post('/platform/login', { email, password }),
+  logout: () => apiClient.post('/platform/logout'),
+  me: () => apiClient.get<{ data: { user: { id: string; email: string; fullName: string } } }>('/platform/me'),
+  listGyms: () => apiClient.get<{ data: PlatformGym[] }>('/platform/gyms'),
+  createGym: (data: NewGymInput) => apiClient.post<{ data: NewGymResult }>('/platform/gyms', data),
+  updateGym: (id: string, data: { paidUntil?: string | null; name?: string; phone?: string; city?: string }) =>
+    apiClient.patch(`/platform/gyms/${id}`, data),
+  deactivate: (id: string) => apiClient.post(`/platform/gyms/${id}/deactivate`),
+  reactivate: (id: string) => apiClient.post(`/platform/gyms/${id}/reactivate`),
+  newKey: (id: string) => apiClient.post<{ data: RegeneratedKey }>(`/platform/gyms/${id}/key`),
+  deleteGym: (id: string) => apiClient.delete(`/platform/gyms/${id}`),
+};
+
 export const authAPI = {
   register: (data: {
     fullName: string;
@@ -108,8 +153,8 @@ export const authAPI = {
     allergies?: string;
   }) => apiClient.post('/auth/register', data),
 
-  login: (email: string, password: string) =>
-    apiClient.post('/auth/login', { email, password }),
+  login: (email: string, password: string, accessKey?: string) =>
+    apiClient.post('/auth/login', { email, password, ...(accessKey?.trim() && { accessKey: accessKey.trim() }) }),
 
   logout: () => apiClient.post('/auth/logout', undefined, { _noRetry: true } as any),
 

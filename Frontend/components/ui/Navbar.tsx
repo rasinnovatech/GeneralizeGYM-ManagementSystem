@@ -14,6 +14,7 @@ import { useIsStandalonePwa } from "@/lib/pwa/useIsStandalonePwa";
 /** Routes where the shared navbar is hidden (standalone / intermediate auth pages). */
 const NAVBAR_EXCLUDED_PATHS = [
   '/login',
+  '/super',
   '/simulate',
   '/member/register',
   '/member/forgot-password',

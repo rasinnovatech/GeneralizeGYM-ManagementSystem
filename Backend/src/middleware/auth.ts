@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { errors } from '../utils/errors.js';
+import { isBlocked } from '../utils/tenant-block.js';
 
 export interface AuthUser {
   id: string;
@@ -9,6 +10,10 @@ export interface AuthUser {
   role: 'admin' | 'manager' | 'trainer' | 'member';
   fullName: string;
   emailVerified: boolean;
+  /** Tenant the person belongs to. */
+  gymId: string;
+  /** Admin only: the access key backing this session. */
+  keyId?: string;
 }
 
 export interface AuthRequest extends Request {
@@ -19,7 +24,7 @@ export interface AuthRequest extends Request {
  * Authenticate middleware — reads ONLY from httpOnly cookie.
  * No Authorization header fallback (production).
  */
-export function authenticate(req: AuthRequest, _res: Response, next: NextFunction): void {
+export async function authenticate(req: AuthRequest, _res: Response, next: NextFunction): Promise<void> {
   try {
     const token = req.cookies?.access_token;
     if (!token || typeof token !== 'string' || token.trim() === '') {
@@ -34,7 +39,12 @@ export function authenticate(req: AuthRequest, _res: Response, next: NextFunctio
       role: decoded.role,
       fullName: decoded.fullName,
       emailVerified: decoded.emailVerified ?? false,
+      gymId: decoded.gymId ?? 'default-gym',
+      keyId: decoded.kid,
     };
+    if (await isBlocked(req.user.gymId, req.user.keyId)) {
+      throw errors.unauthorized('Session ended. Please log in again.');
+    }
     next();
   } catch (err) {
     if (err instanceof jwt.TokenExpiredError) {
@@ -65,6 +75,8 @@ export function optionalAuthenticate(req: AuthRequest, _res: Response, next: Nex
       role: decoded.role,
       fullName: decoded.fullName,
       emailVerified: decoded.emailVerified ?? false,
+      gymId: decoded.gymId ?? 'default-gym',
+      keyId: decoded.kid,
     };
     next();
   } catch {

@@ -72,11 +72,15 @@ export const users = mysqlTable('users', {
   baseSalary: decimal('base_salary', { precision: 10, scale: 2 }),
   isKeyHolder: boolean('is_key_holder').notNull().default(false),
 
+  /** Tenant. Existing data belongs to 'default-gym'. */
+  gymId: varchar('gym_id', { length: 36 }).notNull().default('default-gym'),
+
   avatarKey: varchar('avatar_key', { length: 500 }),
   coverKey: varchar('cover_key', { length: 500 }),
 }, (t) => ({
   roleIdx: index('idx_role').on(t.role),
   activeIdx: index('idx_active').on(t.isActive, t.role),
+  gymIdx: index('idx_users_gym').on(t.gymId, t.role),
 }));
 
 // ============================================================================
@@ -476,3 +480,55 @@ export const userPhotos = mysqlTable('user_photos', {
   data: mediumtext('data').notNull(),
   updatedAt: timestamp('updated_at').notNull().defaultNow().onUpdateNow(),
 });
+
+// ============================================================================
+// MULTI-TENANT PLATFORM LAYER
+// ============================================================================
+export const gyms = mysqlTable('gyms', {
+  id: varchar('id', { length: 36 }).primaryKey(),
+  code: varchar('code', { length: 20 }).notNull().unique(),
+  name: varchar('name', { length: 150 }).notNull(),
+  ownerName: varchar('owner_name', { length: 100 }).notNull(),
+  phone: varchar('phone', { length: 20 }),
+  email: varchar('email', { length: 255 }),
+  city: varchar('city', { length: 80 }),
+  address: varchar('address', { length: 255 }),
+  status: mysqlEnum('status', ['active', 'suspended', 'deleted']).notNull().default('active'),
+  paidUntil: date('paid_until'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  deletedAt: timestamp('deleted_at'),
+}, (t) => ({
+  statusIdx: index('idx_gym_status').on(t.status),
+}));
+
+/** Our team. Separate from users so a tenant bug can never reach it. */
+export const platformAdmins = mysqlTable('platform_admins', {
+  id: varchar('id', { length: 36 }).primaryKey(),
+  email: varchar('email', { length: 255 }).notNull().unique(),
+  fullName: varchar('full_name', { length: 100 }).notNull(),
+  passwordHash: varchar('password_hash', { length: 255 }).notNull(),
+  isActive: boolean('is_active').notNull().default(true),
+  failedAttempts: tinyint('failed_attempts').notNull().default(0),
+  lockedUntil: timestamp('locked_until'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
+/** One-session access key for a gym admin. Only the SHA-256 hash is stored. */
+export const adminAccessKeys = mysqlTable('admin_access_keys', {
+  id: varchar('id', { length: 36 }).primaryKey(),
+  gymId: varchar('gym_id', { length: 36 }).notNull(),
+  userId: varchar('user_id', { length: 36 }).notNull(),
+  keyHash: varchar('key_hash', { length: 64 }).notNull().unique(),
+  status: mysqlEnum('status', ['issued', 'active', 'expired', 'revoked']).notNull().default('issued'),
+  issuedBy: varchar('issued_by', { length: 36 }).notNull(),
+  issuedAt: timestamp('issued_at').notNull().defaultNow(),
+  /** An unused key stops working after this time. */
+  useBy: timestamp('use_by').notNull(),
+  activatedAt: timestamp('activated_at'),
+  /** Once used, the session may last until this time (30 days). */
+  sessionExpiresAt: timestamp('session_expires_at'),
+  endedAt: timestamp('ended_at'),
+}, (t) => ({
+  userIdx: index('idx_key_user').on(t.userId, t.status),
+  gymIdx: index('idx_key_gym').on(t.gymId),
+}));

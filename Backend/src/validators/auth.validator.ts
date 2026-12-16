@@ -4,6 +4,8 @@ export const loginSchema = z.object({
   // Email, member ID (e.g. GYM-0001) or phone number
   email: z.string().min(1, 'Email or Member ID is required').max(255).transform(v => v.trim()),
   password: z.string().min(1, 'Password is required'),
+  // Gym admins only: the one-session key issued by the platform team.
+  accessKey: z.string().max(64).optional(),
 });
 
 export const registerSchema = z.object({
