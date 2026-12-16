@@ -103,6 +103,8 @@ export default function HomePage() {
 
             <footer className="border-t border-zinc-800 py-8 text-center text-sm text-zinc-500">
                 Gym Management System · Proof of concept
+                <span aria-hidden="true"> · </span>
+                <Link href="/super/login" className="text-zinc-600 hover:text-zinc-300 transition-colors">Team login</Link>
             </footer>
         </div>
     );
