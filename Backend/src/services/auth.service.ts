@@ -7,7 +7,7 @@
 import jwt from 'jsonwebtoken';
 import { nanoid } from 'nanoid';
 import { db } from '../config/database.js';
-import { users, members } from '../db/schema.js';
+import { users, members, gyms } from '../db/schema.js';
 import { userLc } from '../db/lifecycleAliases.js';
 import { eq, and, isNull, isNotNull, gt, sql } from 'drizzle-orm';
 import { env } from '../config/env.js';
@@ -75,7 +75,7 @@ async function generateTokens(payload: TokenPayload): Promise<TokenPair> {
 }
 
 /** Resolve a login identifier (email, member ID or phone) to the account email. */
-async function resolveLoginEmail(identifier: string): Promise<string> {
+async function resolveLoginEmail(identifier: string, gymCode?: string): Promise<string> {
   if (identifier.includes('@')) return identifier.toLowerCase();
   const [byCode] = await db
     .select({ email: users.email })
@@ -84,16 +84,20 @@ async function resolveLoginEmail(identifier: string): Promise<string> {
     .where(eq(members.memberCode, identifier.toUpperCase()))
     .limit(1);
   if (byCode) return byCode.email;
-  const [byPhone] = await db
+  // The same phone number can exist in several gyms: then the gym code says which one.
+  const code = gymCode?.trim().toUpperCase();
+  const matches = await db
     .select({ email: users.email })
     .from(users)
-    .where(eq(users.phone, normalizePhone(identifier)))
-    .limit(1);
-  return byPhone?.email ?? identifier.toLowerCase();
+    .innerJoin(gyms, eq(gyms.id, users.gymId))
+    .where(and(eq(users.phone, normalizePhone(identifier)), code ? eq(gyms.code, code) : undefined))
+    .limit(2);
+  if (matches.length > 1) throw errors.badRequest('This number is used at more than one gym. Enter your gym code.');
+  return matches[0]?.email ?? identifier.toLowerCase();
 }
 
 export async function login(input: LoginInput): Promise<AuthResult> {
-  const loginEmail = await resolveLoginEmail(input.email);
+  const loginEmail = await resolveLoginEmail(input.email, input.gymCode);
   const [row] = await db
     .select({ person: users })
     .from(users)

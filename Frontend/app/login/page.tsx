@@ -18,6 +18,9 @@ function LoginForm() {
     const [accessKey, setAccessKey] = useState('');
     // Gym admins also need the one-session key from the platform team.
     const [keyRequired, setKeyRequired] = useState(false);
+    // Needed only when the same mobile number is registered at more than one gym.
+    const [gymCode, setGymCode] = useState('');
+    const [gymCodeRequired, setGymCodeRequired] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [successMsg, setSuccessMsg] = useState('');
@@ -84,7 +87,7 @@ function LoginForm() {
         setError('');
 
         try {
-            const response = await authAPI.login(email, password, accessKey);
+            const response = await authAPI.login(email, password, accessKey, gymCode);
             const { user: responseUser } = response.data.data;
 
             // Update client state only; redirect is handled by useEffect below so it runs after state commit (avoids empty dashboard).
@@ -105,6 +108,7 @@ function LoginForm() {
             const msg = getErrorMessage(err);
             setError(msg);
             if (/access key/i.test(msg)) setKeyRequired(true);
+            if (/gym code/i.test(msg)) setGymCodeRequired(true);
             // On 429, avoid immediate retries that worsen rate-limit lockout
             if (typeof err === 'object' && err !== null && 'response' in err && (err as { response?: { status?: number } }).response?.status === 429) {
                 setCooldownUntil(Date.now() + 60_000); // 1 min
@@ -206,6 +210,23 @@ function LoginForm() {
                                 />
                             </div>
                         </div>
+
+                        {gymCodeRequired && (
+                            <div className="space-y-2">
+                                <label htmlFor="login-gym-code" className="block text-sm font-medium text-zinc-300">Gym code</label>
+                                <input
+                                    id="login-gym-code"
+                                    type="text"
+                                    value={gymCode}
+                                    onChange={(e) => setGymCode(e.target.value)}
+                                    className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-500 font-mono uppercase tracking-wider focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all"
+                                    placeholder="Ask your gym for the code"
+                                    autoComplete="off"
+                                    spellCheck={false}
+                                    required
+                                />
+                            </div>
+                        )}
 
                         {showKeyField && (
                             <div className="space-y-2">

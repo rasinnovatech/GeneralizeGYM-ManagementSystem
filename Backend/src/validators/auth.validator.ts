@@ -6,6 +6,8 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
   // Gym admins only: the one-session key issued by the platform team.
   accessKey: z.string().max(64).optional(),
+  // Only needed when the same phone number exists in more than one gym.
+  gymCode: z.string().max(20).optional(),
 });
 
 export const registerSchema = z.object({

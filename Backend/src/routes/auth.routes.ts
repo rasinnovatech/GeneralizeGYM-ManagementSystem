@@ -4,6 +4,7 @@ import { authenticate, authorize } from '../middleware/auth.js';
 import { requireVerified } from '../middleware/require-verified.js';
 import { validate } from '../middleware/error.js';
 import { loginRateLimiter } from '../middleware/rate-limit.js';
+import { defaultGymOnly } from '../middleware/tenant.js';
 import * as auth from '../controllers/auth.controller.js';
 import {
   loginSchema,
@@ -60,8 +61,8 @@ router.post('/onboarding',        authenticate, validate(onboardingSchema),     
 router.post('/upload-id',         authenticate, upload.fields([{ name: 'nic_front', maxCount: 1 }, { name: 'nic_back', maxCount: 1 }]), auth.uploadIdDocuments);
 
 // ── Admin only ───────────────────────────────────────────────────────────────
-router.get( '/admin/id-submissions',        authenticate, authorize('admin'),                                   auth.getIdSubmissions);
-router.get( '/admin/id-document/:userId/:type', authenticate, authorize('admin'),                               auth.downloadIdDocument);
-router.post('/admin/verify-id/:id',          authenticate, authorize('admin'), validate(idVerificationSchema),   auth.adminVerifyId);
+router.get( '/admin/id-submissions',        defaultGymOnly, authenticate, authorize('admin'),                                   auth.getIdSubmissions);
+router.get( '/admin/id-document/:userId/:type', defaultGymOnly, authenticate, authorize('admin'),                               auth.downloadIdDocument);
+router.post('/admin/verify-id/:id',          defaultGymOnly, authenticate, authorize('admin'), validate(idVerificationSchema),   auth.adminVerifyId);
 
 export default router;

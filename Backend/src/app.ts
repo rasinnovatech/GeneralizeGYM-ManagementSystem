@@ -10,6 +10,7 @@ import opsRoutes from './routes/ops.routes.js';
 import aiRoutes from './routes/ai.routes.js';
 import gymRoutes from './routes/gym.routes.js';
 import platformRoutes from './routes/platform.routes.js';
+import { defaultGymOnly } from './middleware/tenant.js';
 
 const app = express();
 
@@ -44,8 +45,8 @@ app.get('/health', (_req, res) => {
 
 // API Routes — generous rate limit so normal SPA traffic doesn't trigger 429
 app.use('/api/auth', apiRateLimiter, authRoutes);
-app.use('/api/ops', apiRateLimiter, opsRoutes);
-app.use('/api/ai', apiRateLimiter, aiRoutes);
+app.use('/api/ops', apiRateLimiter, defaultGymOnly, opsRoutes);
+app.use('/api/ai', apiRateLimiter, defaultGymOnly, aiRoutes);
 app.use('/api/gym', apiRateLimiter, gymRoutes);
 app.use('/api/platform', apiRateLimiter, platformRoutes);
 

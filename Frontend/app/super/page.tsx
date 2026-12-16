@@ -24,6 +24,30 @@ function dateLabel(v: string | null): string {
   return new Date(v).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+function Stat({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
+  return (
+    <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 px-4 py-3">
+      <p className="text-xs text-zinc-500">{label}</p>
+      <p className="text-2xl font-bold tabular-nums mt-0.5">{value}</p>
+      {hint && <p className="text-xs text-zinc-500 mt-0.5">{hint}</p>}
+    </div>
+  );
+}
+
+const SOON_DAYS = 14;
+
+function summarize(gyms: PlatformGym[]) {
+  const soon = Date.now() + SOON_DAYS * 86_400_000;
+  return {
+    total: gyms.length,
+    active: gyms.filter((g) => g.status === 'active').length,
+    deactivated: gyms.filter((g) => g.status !== 'active').length,
+    members: gyms.reduce((sum, g) => sum + g.memberCount, 0),
+    waiting: gyms.filter((g) => g.keyState === 'waiting_for_login').length,
+    expiring: gyms.filter((g) => g.paidUntil && new Date(g.paidUntil).getTime() <= soon).length,
+  };
+}
+
 function keyBadge(g: PlatformGym) {
   if (g.keyState === 'in_session') return <Badge variant="success">Signed in until {dateLabel(g.sessionExpiresAt)}</Badge>;
   if (g.keyState === 'waiting_for_login') return <Badge variant="warning">Key issued, not used</Badge>;
@@ -200,6 +224,20 @@ export default function SuperPortalPage() {
         {!gyms && !loadError && (
           <div className="space-y-3"><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /></div>
         )}
+
+        {gyms && gyms.length > 0 && (() => {
+          const s = summarize(gyms);
+          return (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3" id="super-summary">
+              <Stat label="Gyms" value={s.total} />
+              <Stat label="Active" value={s.active} />
+              <Stat label="Deactivated" value={s.deactivated} />
+              <Stat label="Members" value={s.members} hint="across all gyms" />
+              <Stat label="Keys not used" value={s.waiting} hint="admin has not signed in" />
+              <Stat label="Paid-until soon" value={s.expiring} hint={`within ${SOON_DAYS} days or past`} />
+            </div>
+          );
+        })()}
 
         {gyms && gyms.length === 0 && (
           <EmptyState icon={KeyRound} title="No gyms yet" description="Create the first gym and its admin." actionLabel="New gym" onAction={() => setCreating(true)} />

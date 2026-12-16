@@ -410,9 +410,11 @@ export const auditLogs = mysqlTable('audit_logs', {
   entityType: varchar('entity_type', { length: 60 }),
   entityId: varchar('entity_id', { length: 36 }),
   detail: varchar('detail', { length: 500 }),
+  gymId: varchar('gym_id', { length: 36 }),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 }, (t) => ({
   createdIdx: index('idx_audit_created').on(t.createdAt),
+  gymIdx: index('idx_audit_gym').on(t.gymId, t.createdAt),
 }));
 
 /** Who generated which report (summary view or PDF download), for audit trails. */

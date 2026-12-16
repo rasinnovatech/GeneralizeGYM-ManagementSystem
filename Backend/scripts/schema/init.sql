@@ -490,9 +490,11 @@ CREATE TABLE IF NOT EXISTS `audit_logs` (
   `entity_type`  VARCHAR(60)   DEFAULT NULL,
   `entity_id`    VARCHAR(36)   DEFAULT NULL,
   `detail`       VARCHAR(500)  DEFAULT NULL,
+  `gym_id`       VARCHAR(36)   DEFAULT NULL,
   `created_at`   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  INDEX `idx_audit_created` (`created_at`)
+  INDEX `idx_audit_created` (`created_at`),
+  INDEX `idx_audit_gym` (`gym_id`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
@@ -667,9 +669,11 @@ CREATE TABLE IF NOT EXISTS `expenses` (
   `spent_on`   DATE          NOT NULL,
   `note`       VARCHAR(255)  DEFAULT NULL,
   `created_by` VARCHAR(36)   DEFAULT NULL,
+  `gym_id`     VARCHAR(36)   NOT NULL DEFAULT 'default-gym',
   `created_at` TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  INDEX `idx_expenses_date` (`spent_on`)
+  INDEX `idx_expenses_date` (`spent_on`),
+  INDEX `idx_expenses_gym` (`gym_id`, `spent_on`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 

@@ -153,8 +153,13 @@ export const authAPI = {
     allergies?: string;
   }) => apiClient.post('/auth/register', data),
 
-  login: (email: string, password: string, accessKey?: string) =>
-    apiClient.post('/auth/login', { email, password, ...(accessKey?.trim() && { accessKey: accessKey.trim() }) }),
+  login: (email: string, password: string, accessKey?: string, gymCode?: string) =>
+    apiClient.post('/auth/login', {
+      email,
+      password,
+      ...(accessKey?.trim() && { accessKey: accessKey.trim() }),
+      ...(gymCode?.trim() && { gymCode: gymCode.trim() }),
+    }),
 
   logout: () => apiClient.post('/auth/logout', undefined, { _noRetry: true } as any),
 

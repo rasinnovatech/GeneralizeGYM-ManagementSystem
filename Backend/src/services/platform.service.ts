@@ -10,6 +10,7 @@ import { db } from '../config/database.js';
 import { adminAccessKeys, gyms, platformAdmins, users } from '../db/schema.js';
 import { env } from '../config/env.js';
 import { ids } from '../utils/id.js';
+import { DEFAULT_GYM_ID } from '../utils/tenant.js';
 import { errors } from '../utils/errors.js';
 import { insertLifecycleRow } from '../utils/lifecycle.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
@@ -19,7 +20,7 @@ import { deleteAllUserTokens } from '../utils/redis.js';
 import { appendAudit } from './audit.service.js';
 import type { CreateGymInput, UpdateGymInput } from '../validators/platform.validator.js';
 
-export const DEFAULT_GYM_ID = 'default-gym';
+export { DEFAULT_GYM_ID };
 /** An issued key that is never used stops working after this long. */
 export const KEY_UNUSED_DAYS = 7;
 /** Once used, a key's session lasts at most this long. */
@@ -239,7 +240,7 @@ export async function createGym(input: CreateGymInput, actor: PlatformUser) {
   const { plainKey, useBy } = await issueKey(gymId, adminId, actor.id);
   await appendAudit({
     actorLabel: `platform:${actor.email}`, action: 'gym.create', category: 'system',
-    entityType: 'gym', entityId: gymId, detail: `${input.gym.name} (${code}), admin ${email}`,
+    gymId, entityType: 'gym', entityId: gymId, detail: `${input.gym.name} (${code}), admin ${email}`,
   });
   return {
     gym: { id: gymId, code, name: input.gym.name },
@@ -301,7 +302,7 @@ export async function updateGym(gymId: string, input: UpdateGymInput, actor: Pla
   }).where(eq(gyms.id, gymId));
   await appendAudit({
     actorLabel: `platform:${actor.email}`, action: 'gym.update', category: 'system',
-    entityType: 'gym', entityId: gymId, detail: Object.keys(input).join(','),
+    gymId, entityType: 'gym', entityId: gymId, detail: Object.keys(input).join(','),
   });
 }
 
@@ -312,7 +313,7 @@ export async function setGymStatus(gymId: string, status: 'active' | 'suspended'
   else await unblockGym(gymId);
   await appendAudit({
     actorLabel: `platform:${actor.email}`, action: status === 'active' ? 'gym.reactivate' : 'gym.deactivate',
-    category: 'system', entityType: 'gym', entityId: gymId,
+    category: 'system', gymId, entityType: 'gym', entityId: gymId,
   });
 }
 
@@ -323,7 +324,7 @@ export async function deleteGym(gymId: string, actor: PlatformUser) {
   await db.update(gyms).set({ status: 'deleted', deletedAt: new Date() }).where(eq(gyms.id, gymId));
   await endGymSessions(gymId);
   await appendAudit({
-    actorLabel: `platform:${actor.email}`, action: 'gym.delete', category: 'system', entityType: 'gym', entityId: gymId,
+    actorLabel: `platform:${actor.email}`, action: 'gym.delete', category: 'system', gymId, entityType: 'gym', entityId: gymId,
   });
 }
 
@@ -339,7 +340,7 @@ export async function regenerateAdminKey(gymId: string, actor: PlatformUser) {
   const { plainKey, useBy } = await issueKey(gymId, admin.id, actor.id);
   await appendAudit({
     actorLabel: `platform:${actor.email}`, action: 'gym.key.regenerate', category: 'security',
-    entityType: 'gym', entityId: gymId, detail: admin.email,
+    gymId, entityType: 'gym', entityId: gymId, detail: admin.email,
   });
   return { adminEmail: admin.email, accessKey: plainKey, keyUsableUntil: useBy };
 }
