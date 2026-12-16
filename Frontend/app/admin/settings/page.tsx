@@ -14,7 +14,7 @@ const BACKUP_FREQ = [
 
 function Toggle({ value, onChange }: { value: boolean; onChange: () => void }) {
     return (
-        <button type="button" onClick={onChange} className={`relative w-10 h-6 rounded-full transition-colors ${value ? 'bg-red-600' : 'bg-zinc-700'}`}>
+        <button type="button" onClick={onChange} className={`relative w-10 h-6 rounded-full transition-colors ${value ? 'bg-blue-600' : 'bg-zinc-700'}`}>
             <span className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${value ? 'left-5' : 'left-1'}`} />
         </button>
     );
@@ -115,7 +115,7 @@ export default function AdminSettingsPage() {
 
             <Card padding="lg" className="space-y-6">
                 <h2 className="text-white font-semibold flex items-center gap-2">
-                    <Settings size={18} className="text-red-400" />
+                    <Settings size={18} className="text-blue-400" />
                     Check-in &amp; access
                 </h2>
                 {n('branch_capacity', 'Max people in facility (display / capacity bar)', 'Used on check-in dashboards.')}

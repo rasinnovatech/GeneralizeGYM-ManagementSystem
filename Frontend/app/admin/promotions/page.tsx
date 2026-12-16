@@ -151,7 +151,7 @@ export default function AdminPromotionsPage() {
                                 <tr key={p.id} className="border-b border-zinc-800/50 hover:bg-zinc-800/30">
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-2">
-                                            <Tag size={14} className="text-red-400" />
+                                            <Tag size={14} className="text-blue-400" />
                                             <span className="text-white font-mono font-semibold">{p.code}</span>
                                         </div>
                                     </td>
@@ -167,7 +167,7 @@ export default function AdminPromotionsPage() {
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
-                                            <button onClick={() => openEdit(p)} className="text-red-400 hover:text-red-300 text-sm font-medium flex items-center gap-1">
+                                            <button onClick={() => openEdit(p)} className="text-blue-400 hover:text-blue-300 text-sm font-medium flex items-center gap-1">
                                                 <Pencil size={13} /> Edit
                                             </button>
                                             <button onClick={() => toggleActive(p)} className="text-zinc-400 hover:text-white text-sm font-medium flex items-center gap-1">

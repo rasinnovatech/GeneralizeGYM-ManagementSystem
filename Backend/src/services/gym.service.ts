@@ -144,7 +144,7 @@ export async function getMember(gymId: string, memberId: string) {
   const row = rows[0];
   if (!row) throw errors.notFound('Member');
   const payments = await listPayments(gymId, { memberId });
-  return { ...mapMember(row, today, reminderDays), photo: await getPhoto(memberId), payments };
+  return { ...mapMember(row, today, reminderDays), photo: await getPhoto(memberId), payments, gymName: await getGymName(gymId) };
 }
 
 export type CreateMemberInput = {
@@ -518,7 +518,7 @@ export async function createTrainer(
 export async function getTrainer(gymId: string, trainerId: string) {
   const trainer = (await listTrainers(gymId)).find(t => t.id === trainerId);
   if (!trainer) throw errors.notFound('Trainer');
-  return { ...trainer, photo: await getPhoto(trainerId) };
+  return { ...trainer, photo: await getPhoto(trainerId), gymName: await getGymName(gymId) };
 }
 
 export async function updateTrainer(

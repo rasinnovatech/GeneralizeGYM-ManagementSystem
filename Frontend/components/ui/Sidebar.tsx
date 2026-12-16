@@ -37,11 +37,11 @@ export function Sidebar() {
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 w-full min-w-0",
                 isActive
-                  ? "bg-red-600/15 text-red-400 shadow-sm"
+                  ? "bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25 shadow-sm"
                   : "text-zinc-400 hover:text-white hover:bg-zinc-800/50",
               )}
             >
-              <Icon size={18} className={isActive ? "text-red-400" : ""} />
+              <Icon size={18} className={isActive ? "text-blue-400" : ""} />
               <span className="min-w-0 break-words">{label}</span>
             </Link>
           );
@@ -62,7 +62,7 @@ export function Sidebar() {
             onClick={closeMobileSidebar}
           />
           <div
-            className="absolute left-0 bottom-0 w-[80vw] max-w-72 bg-[#252526] border-r border-zinc-800/50 shadow-2xl"
+            className="absolute left-0 bottom-0 w-[80vw] max-w-72 bg-[#0d1530]/70 backdrop-blur-xl border-r border-white/10 shadow-2xl"
             style={{ top: NAVBAR_HEIGHT }}
           >
             <SidebarContent />
@@ -72,7 +72,7 @@ export function Sidebar() {
 
       {/* Desktop Sidebar — starts below navbar and can grow with page height */}
       <aside
-        className="hidden md:flex flex-col w-56 bg-[#252526] border-r border-zinc-800/50 shrink-0 sticky self-start h-[calc(100vh-96px)] overflow-hidden"
+        className="hidden md:flex flex-col w-56 bg-[#0d1530]/70 backdrop-blur-xl border-r border-white/10 shrink-0 sticky self-start h-[calc(100vh-96px)] overflow-hidden"
         style={{ top: NAVBAR_HEIGHT }}
       >
         <SidebarContent />

@@ -161,8 +161,8 @@ export default function ManagerDashboard() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {quickActions.map(({ label, href, icon: Icon }) => (
                     <Link key={href} href={href}
-                        className="bg-zinc-800/80 border border-zinc-700 rounded-2xl p-5 flex flex-col items-center gap-3 transition-all hover:bg-zinc-800 hover:border-red-500/60 hover:scale-[1.02]">
-                        <Icon size={24} className="text-red-500" />
+                        className="bg-zinc-800/80 border border-zinc-700 rounded-2xl p-5 flex flex-col items-center gap-3 transition-all hover:bg-zinc-800 hover:border-blue-500/60 hover:scale-[1.02]">
+                        <Icon size={24} className="text-blue-500" />
                         <span className="text-sm font-semibold text-white">{label}</span>
                     </Link>
                 ))}
@@ -226,7 +226,7 @@ export default function ManagerDashboard() {
                 <Card className="lg:col-span-2">
                     <div className="flex items-center justify-between mb-5">
                         <h2 className="text-lg font-semibold text-white flex items-center gap-2"><Lightbulb size={18} className="text-yellow-400" /> Key Insights</h2>
-                        <Link href="/manager/insights" className="text-sm text-red-500 hover:text-red-400">View All</Link>
+                        <Link href="/manager/insights" className="text-sm text-blue-500 hover:text-blue-400">View All</Link>
                     </div>
                     <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
                         {branchInsights.map((ins, i) => (

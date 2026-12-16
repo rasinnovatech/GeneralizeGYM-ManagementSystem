@@ -33,7 +33,7 @@ export default function ReceiptPage({ params }: { params: Promise<{ id: string }
                     className="inline-flex items-center gap-1 text-sm text-zinc-400 hover:text-white">
                     <ArrowLeft size={14} /> Back
                 </button>
-                <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800">
+                <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
                     <Printer size={16} /> Print receipt
                 </button>
             </div>

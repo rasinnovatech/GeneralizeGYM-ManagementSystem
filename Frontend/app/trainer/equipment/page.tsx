@@ -135,7 +135,7 @@ export default function TrainerEquipmentPage() {
                             </span>
                         </div>
                         <p className="text-zinc-600 text-xs">Last maintenance: —</p>
-                        {(openCountByEq.get(eq.id) ?? 0) > 0 && <p className="text-red-400 text-xs mt-1">{openCountByEq.get(eq.id)} open {(openCountByEq.get(eq.id) ?? 0) === 1 ? 'issue' : 'issues'}</p>}
+                        {(openCountByEq.get(eq.id) ?? 0) > 0 && <p className="text-blue-400 text-xs mt-1">{openCountByEq.get(eq.id)} open {(openCountByEq.get(eq.id) ?? 0) === 1 ? 'issue' : 'issues'}</p>}
                     </div>
                 ))}
             </div>

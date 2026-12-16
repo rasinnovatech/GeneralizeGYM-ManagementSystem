@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { IdCard } from '@/components/id-card/IdCard';
+import { Tilt3D } from '@/components/ui/Tilt3D';
 import { PhotoPicker } from '@/components/id-card/PhotoPicker';
 import { useToast } from '@/components/ui/Toast';
 import { Card, Badge, ErrorAlert, LoadingButton } from '@/components/ui/SharedComponents';
@@ -53,7 +54,9 @@ export default function MemberCardPage() {
         <div className="space-y-6 max-w-3xl">
             <h2 className="text-2xl sm:text-3xl font-bold text-white">My membership card</h2>
 
-            <IdCard variant="member" name={card.fullName} code={card.memberCode} photo={pending ?? card.photo} />
+            <Tilt3D>
+                <IdCard variant="member" name={card.fullName} code={card.memberCode} photo={pending ?? card.photo} gymName={card.gymName} />
+            </Tilt3D>
 
             {!card.photo && (
                 <Card className="space-y-3">

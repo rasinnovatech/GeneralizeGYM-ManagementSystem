@@ -255,7 +255,7 @@ export default function MemberSubscriptionPage() {
                         <p className="font-medium text-red-300">ID verification was rejected</p>
                         <p className="text-sm text-zinc-400 mt-1">
                             You cannot purchase, renew, or upgrade a subscription until your identity is verified. Please resubmit your ID documents from your{' '}
-                            <Link href="/member/profile" className="text-red-400 hover:text-red-300 underline">Profile</Link> or contact support.
+                            <Link href="/member/profile" className="text-blue-400 hover:text-blue-300 underline">Profile</Link> or contact support.
                         </p>
                     </div>
                 </div>
@@ -285,8 +285,8 @@ export default function MemberSubscriptionPage() {
                 <>
                     {!activeSubscription ? (
                         <Card padding="lg" className="text-center space-y-5">
-                            <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mx-auto">
-                                <CreditCard size={32} className="text-red-400" />
+                            <div className="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto">
+                                <CreditCard size={32} className="text-blue-400" />
                             </div>
                             <div>
                                 <h3 className="text-xl font-bold text-white">No Active Plan</h3>
@@ -305,7 +305,7 @@ export default function MemberSubscriptionPage() {
                         <Card padding="lg">
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
                                 <div className="flex items-start gap-4">
-                                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center">
+                                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center">
                                         <CreditCard size={24} className="text-white" />
                                     </div>
                                     <div>
@@ -322,7 +322,7 @@ export default function MemberSubscriptionPage() {
                                     <span className={`text-xs px-3 py-1.5 rounded-full font-semibold ${
                                         activeSubscription.status === 'active' ? 'bg-emerald-500/20 text-emerald-400' :
                                         activeSubscription.status === 'grace_period' ? 'bg-yellow-500/20 text-yellow-400' :
-                                        'bg-red-500/20 text-red-400'
+                                        'bg-blue-500/20 text-blue-400'
                                     }`}>
                                         {activeSubscription.status?.replace('_', ' ') ?? 'unknown'}
                                     </span>

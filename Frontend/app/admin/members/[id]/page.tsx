@@ -167,7 +167,7 @@ export default function MemberDetailPage({ params }: { params: Promise<{ id: str
 
             <Card className="space-y-4">
                 <h3 className="font-semibold text-white">ID card</h3>
-                <IdCard variant="member" name={member.fullName} code={member.memberCode} photo={member.photo} />
+                <IdCard variant="member" name={member.fullName} code={member.memberCode} photo={member.photo} gymName={member.gymName} />
                 <PhotoPicker label={member.photo ? 'Change photo' : 'Add photo'} onPick={changePhoto} />
             </Card>
 
@@ -189,7 +189,7 @@ export default function MemberDetailPage({ params }: { params: Promise<{ id: str
                                     <td className="px-3 py-2.5 capitalize text-zinc-300">{p.method}</td>
                                     <td className="px-3 py-2.5 tabular-nums text-white">{formatPKR(p.amount)}</td>
                                     <td className="px-3 py-2.5 text-right">
-                                        <Link href={`/admin/payments/${p.id}/receipt`} className="inline-flex items-center gap-1 text-xs text-red-400 hover:underline"><Printer size={14} /> Receipt</Link>
+                                        <Link href={`/admin/payments/${p.id}/receipt`} className="inline-flex items-center gap-1 text-xs text-blue-400 hover:underline"><Printer size={14} /> Receipt</Link>
                                     </td>
                                 </tr>
                             ))}

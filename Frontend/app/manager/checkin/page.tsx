@@ -87,7 +87,7 @@ export default function ManagerCheckinPage() {
                     <p className="text-zinc-500 text-xs">Granted today</p>
                 </Card>
                 <Card padding="md" className="hover:border-zinc-700/50 transition-colors">
-                    <CheckCircle2 size={20} className="text-red-400 mb-3" />
+                    <CheckCircle2 size={20} className="text-blue-400 mb-3" />
                     <p className="text-3xl font-bold text-red-400">{denied}</p>
                     <p className="text-zinc-500 text-xs">Denied</p>
                 </Card>
@@ -103,7 +103,7 @@ export default function ManagerCheckinPage() {
                 <div className="w-full bg-zinc-800 rounded-full h-3">
                     <div
                         className={`h-3 rounded-full transition-all ${
-                            inCount / branchCapacity > 0.8 ? 'bg-red-500' : inCount / branchCapacity > 0.6 ? 'bg-yellow-500' : 'bg-green-500'
+                            inCount / branchCapacity > 0.8 ? 'bg-blue-500' : inCount / branchCapacity > 0.6 ? 'bg-yellow-500' : 'bg-green-500'
                         }`}
                         style={{ width: `${Math.min(100, (inCount / branchCapacity) * 100)}%` }}
                     />

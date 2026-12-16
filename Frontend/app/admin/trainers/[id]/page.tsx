@@ -96,7 +96,7 @@ export default function TrainerDetailPage({ params }: { params: Promise<{ id: st
 
             <Card className="space-y-4">
                 <h3 className="font-semibold text-white">ID card</h3>
-                <IdCard variant="trainer" name={trainer.fullName} code={trainer.code} photo={trainer.photo} />
+                <IdCard variant="trainer" name={trainer.fullName} code={trainer.code} photo={trainer.photo} gymName={trainer.gymName} />
                 <PhotoPicker label={trainer.photo ? 'Change photo' : 'Add photo'} onPick={changePhoto} />
             </Card>
 

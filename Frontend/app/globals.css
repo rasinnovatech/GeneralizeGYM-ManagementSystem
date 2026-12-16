@@ -1,31 +1,49 @@
 @import "tailwindcss";
 
-:root {
-  /* VS Code / Cursor-style dark — comfortable to read */
-  --background: #1e1e1e;
-  --foreground: #ffffff;
-
-  /* Primary Accent — matches sign-in / create account */
-  --primary: #b91c1c;
-  --primary-hover: #991b1b;
-  --primary-foreground: #ffffff;
-
-  /* Card / Panel — slightly lighter for contrast */
-  --card: #252526;
-  --card-foreground: #fafafa;
-
-  /* Muted / Border */
-  --muted: #3c3c3c;
-  --muted-foreground: #cccccc;
-
-  --border: #3c3c3c;
-
-  /* Muted text — readable on dark background */
-  --muted-text: #a1a1aa;
+/*
+ * Theme: deep navy glass with a blue accent.
+ * The grey scale used all over the app is re-pointed to navy-tinted neutrals, so every page
+ * picks it up at once. Red is kept ONLY for danger (overdue, errors, delete).
+ * Secondary text (zinc-500) is lightened to pass 4.5:1 contrast on the navy background.
+ */
+@theme {
+  --color-zinc-50: #f4f7fd;
+  --color-zinc-100: #e8eefb;
+  --color-zinc-200: #d3ddf3;
+  --color-zinc-300: #b7c5e4;
+  --color-zinc-400: #98a8cc;
+  --color-zinc-500: #8493b8;
+  --color-zinc-600: #5d6c92;
+  --color-zinc-700: #2b385c;
+  --color-zinc-800: #18223f;
+  --color-zinc-900: #0f1830;
+  --color-zinc-950: #090f21;
 }
 
-/* App background — use instead of bg-black */
+:root {
+  --background: #0a1226;
+  --foreground: #f4f7fd;
+
+  /* Primary accent: deep blue. Status colours (green paid, amber due, red overdue) stay separate. */
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-foreground: #ffffff;
+
+  --card: rgba(255, 255, 255, 0.06);
+  --card-foreground: #f4f7fd;
+
+  --muted: #2b385c;
+  --muted-foreground: #b7c5e4;
+  --border: rgba(255, 255, 255, 0.12);
+  --muted-text: #98a8cc;
+}
+
+/* Page wrappers stay see-through so the soft light behind the glass shows. */
 .bg-app {
+  background-color: transparent;
+}
+/* ...but the page body itself carries .bg-app and must stay navy. */
+body.bg-app {
   background-color: var(--background);
 }
 
@@ -36,18 +54,60 @@
 
 body {
   background-color: var(--background);
+  background-image:
+    radial-gradient(1100px 560px at 10% -8%, rgba(37, 99, 235, 0.28), transparent 62%),
+    radial-gradient(900px 520px at 100% 6%, rgba(99, 102, 241, 0.18), transparent 58%),
+    radial-gradient(800px 500px at 50% 110%, rgba(14, 165, 233, 0.12), transparent 60%);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-inter), 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Glassmorphism Utilities - darker tint */
+/* Glass: frosted panel with a soft top highlight. Needs something behind it, which the body gradient gives. */
 .glass {
-  background: rgba(9, 9, 11, 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035));
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: 0 10px 34px rgba(2, 8, 30, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Existing translucent panels (bg-zinc-800/60 and similar) become frosted glass too. */
+/* Not on form controls: blur there would dim the icons that sit behind the field. */
+:where(div, section, form, aside, article, ul, li, header)[class*="bg-zinc-800/"],
+:where(div, section, form, aside, article, ul, li, header)[class*="bg-zinc-900/"] {
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Subtle depth on hover for cards and tiles. */
+.tilt-3d {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transform-style: preserve-3d;
+}
+.tilt-3d:hover {
+  transform: perspective(900px) rotateX(2.2deg) rotateY(-2.2deg) translateY(-3px);
+  box-shadow: 0 18px 40px rgba(2, 8, 30, 0.5), 0 0 0 1px rgba(96, 165, 250, 0.28);
+}
+
+.text-gradient-blue {
+  background: linear-gradient(100deg, #93c5fd 0%, #60a5fa 40%, #818cf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.float-y { animation: float-y 6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-3d, .float-y, .page-enter { animation: none; transition: none; }
+  .tilt-3d:hover { transform: none; }
 }
 
 /* Custom Scrollbar for Dark Theme */
@@ -61,12 +121,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #2b385c;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #3d4d7a;
 }
 
 /* Page transition animations */
@@ -87,7 +147,7 @@ body {
 
 /* Smooth focus styles */
 *:focus-visible {
-  outline: 2px solid rgba(220, 38, 38, 0.5);
+  outline: 2px solid rgba(96, 165, 250, 0.7);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -99,7 +159,7 @@ body {
 
 /* Selection color */
 ::selection {
-  background-color: rgba(220, 38, 38, 0.25);
+  background-color: rgba(59, 130, 246, 0.35);
 }
 
 /* Table styles */

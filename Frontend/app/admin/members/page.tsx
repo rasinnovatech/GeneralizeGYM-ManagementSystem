@@ -113,7 +113,33 @@ export default function AdminMembersPage() {
                 <EmptyState icon={Users} title="No members found" description="Admit your first member to get started."
                     actionLabel="New admission" onAction={() => setOpen(true)} />
             ) : (
-                <Card padding="sm" className="overflow-x-auto">
+                <>
+                <ul className="space-y-3 md:hidden" aria-label="Members">
+                    {members.map(m => (
+                        <li key={m.id}>
+                            <Link href={`/admin/members/${m.id}`} className="block">
+                                <Card padding="sm" className="space-y-2">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <div className="font-semibold text-white truncate">{m.fullName}</div>
+                                            <div className="text-xs text-zinc-500 tabular-nums">{m.memberCode}</div>
+                                        </div>
+                                        <Badge variant={feeStatusVariant(m.feeStatus)}>{feeStatusLabel(m.feeStatus, m.daysToDue)}</Badge>
+                                    </div>
+                                    <div className="flex items-center justify-between text-sm text-zinc-300">
+                                        <span className="tabular-nums">{formatPhone(m.phone)}</span>
+                                        <span className="tabular-nums">{formatPKR(m.monthlyFee)}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between text-xs text-zinc-400">
+                                        <span>Next due <span className="tabular-nums text-zinc-200">{formatDate(m.nextDueDate)}</span></span>
+                                        <span>{m.trainerName ?? 'No trainer'}</span>
+                                    </div>
+                                </Card>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+                <Card padding="sm" className="hidden md:block overflow-x-auto">
                     <table className="w-full text-sm min-w-[820px]">
                         <thead className="text-left text-zinc-400 border-b border-zinc-700">
                             <tr>
@@ -141,6 +167,7 @@ export default function AdminMembersPage() {
                         </tbody>
                     </table>
                 </Card>
+                </>
             )}
 
             <Modal isOpen={open} onClose={() => setOpen(false)} title="New admission" description="Fill the member's register details" size="lg">

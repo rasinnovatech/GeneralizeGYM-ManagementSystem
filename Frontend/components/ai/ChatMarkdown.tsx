@@ -18,8 +18,8 @@ export function ChatMarkdown({
   const strongCls = variant === 'user' ? 'font-semibold text-white' : 'font-semibold text-zinc-50';
   const linkCls =
     variant === 'user'
-      ? 'font-medium text-red-200 underline underline-offset-2 hover:text-white'
-      : 'font-medium text-red-400 underline underline-offset-2 hover:text-red-300';
+      ? 'font-medium text-blue-200 underline underline-offset-2 hover:text-white'
+      : 'font-medium text-blue-400 underline underline-offset-2 hover:text-blue-300';
 
   const components: Components = {
     p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,

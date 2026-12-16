@@ -47,14 +47,14 @@ function ProfileAvatar({ initials, userId, hasAvatar, cacheBust }: { initials: s
   }, [userId, hasAvatar, cacheBust]);
   if (!hasAvatar || imgFailed) {
     return (
-      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center text-white font-bold text-sm shrink-0">
+      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-white font-bold text-sm shrink-0">
         {initials}
       </div>
     );
   }
   const url = authAPI.profileAvatarUrl(userId, cacheBust + retryTick);
   return (
-    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center text-white font-bold text-sm shrink-0 overflow-hidden">
+    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-white font-bold text-sm shrink-0 overflow-hidden">
       <img
         src={url}
         alt=""
@@ -132,8 +132,8 @@ export function Navbar() {
       className={cn(
         "fixed top-0 w-full z-50 transition-all duration-500 border-b",
         !mounted ? "bg-transparent border-transparent" : scrolled
-          ? "bg-[#1e1e1e]/95 backdrop-blur-xl border-white/10 shadow-2xl shadow-red-900/5"
-          : "bg-[#1e1e1e]/80 backdrop-blur-xl border-white/10"
+          ? "bg-[#0a1226]/80 backdrop-blur-2xl border-white/10 shadow-2xl shadow-blue-950/40"
+          : "bg-[#0a1226]/55 backdrop-blur-2xl border-white/10"
       )}
     >
       <div className="max-w-7xl mx-auto px-6 h-24 flex items-center justify-between">
@@ -160,7 +160,7 @@ export function Navbar() {
               className="relative text-sm font-semibold uppercase tracking-wide text-zinc-400 hover:text-white transition-colors py-2 group overflow-hidden"
             >
               <span className="relative z-10">{link.name}</span>
-              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-red-600 to-red-800 group-hover:w-full transition-all duration-300 ease-out" />
+              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-blue-600 to-blue-800 group-hover:w-full transition-all duration-300 ease-out" />
             </Link>
           ))}
         </div>
@@ -171,15 +171,19 @@ export function Navbar() {
             <div className="w-10 h-10" />
           ) : isAuthenticated && user ? (
             <div className="relative flex items-center gap-4" ref={menuRef}>
-              <Link href={dashboardPathForRole(role)} className="text-sm font-bold text-zinc-300 hover:text-white transition-colors">
-                {role === 'member' ? 'My Card' : 'Dashboard'}
-              </Link>
+              {/* Inside the app the sidebar already links to the dashboard; the shortcut is for the public pages. */}
+              {!isSidebarRoute && (
+                <Link href={dashboardPathForRole(role)} className="text-sm font-bold text-zinc-300 hover:text-white transition-colors">
+                  {role === 'member' ? 'My Card' : 'Dashboard'}
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => setMenuOpen(!menuOpen)}
-                className="flex items-center rounded-full focus:outline-none focus:ring-2 focus:ring-red-500/50"
+                className="flex items-center rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 aria-expanded={menuOpen}
                 aria-haspopup="true"
+                aria-label="Account menu"
               >
                 <ProfileAvatar initials={initials} userId={user?.id} hasAvatar={!!user?.avatarKey} cacheBust={avatarMediaVersion} />
               </button>
@@ -211,7 +215,7 @@ export function Navbar() {
                   </Link>
                   <button
                     type="button"
-                    className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-700/50 hover:text-red-400 transition-colors"
+                    className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-zinc-300 hover:bg-zinc-700/50 hover:text-blue-400 transition-colors"
                     onClick={() => { setMenuOpen(false); logout(); }}
                   >
                     <LogOut size={16} />
@@ -227,7 +231,7 @@ export function Navbar() {
               </Link>
               <Link
                 href="/login?role=admin"
-                className="px-6 py-2.5 bg-red-700 hover:bg-red-800 text-white text-sm font-bold rounded-xl transition-colors"
+                className="px-6 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold rounded-xl transition-colors"
               >
                 Admin Login
               </Link>
@@ -247,6 +251,7 @@ export function Navbar() {
             setIsOpen(!isOpen);
           }}
           aria-expanded={menuExpanded}
+          aria-label={menuExpanded ? "Close menu" : "Open menu"}
         >
           <div className="relative w-7 h-7 flex items-center justify-center">
             <Menu size={28} className={cn("absolute transition-all duration-300", menuExpanded ? "opacity-0 scale-50" : "opacity-100 scale-100")} />
@@ -294,7 +299,7 @@ export function Navbar() {
             </Link>
             <button
               type="button"
-              className="flex items-center gap-2 text-zinc-400 hover:text-red-400 text-sm font-medium"
+              className="flex items-center gap-2 text-zinc-400 hover:text-blue-400 text-sm font-medium"
               onClick={() => { setIsOpen(false); logout(); }}
             >
               <LogOut size={18} />
@@ -310,7 +315,7 @@ export function Navbar() {
             </Link>
             <Link
               href="/login?role=admin"
-              className="px-6 py-2 bg-red-700 text-white font-bold rounded-xl text-sm"
+              className="px-6 py-2 bg-blue-700 text-white font-bold rounded-xl text-sm"
               onClick={() => setIsOpen(false)}
             >
               Admin Login

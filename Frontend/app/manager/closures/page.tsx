@@ -92,7 +92,7 @@ export default function ManagerClosuresPage() {
                                                     .then(() => loadClosures())
                                                     .catch((err) => toast.error('Error', getErrorMessage(err)));
                                             }}
-                                            className="text-red-400 hover:text-red-300 text-xs"
+                                            className="text-blue-400 hover:text-blue-300 text-xs"
                                         >
                                             Delete
                                         </button>

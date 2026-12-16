@@ -56,7 +56,7 @@ export default function PwaBootPage() {
   return (
     <div className="min-h-svh bg-app text-white flex items-center justify-center">
       <div className="text-center">
-        <div className="h-8 w-8 border-2 border-red-600 border-t-transparent rounded-full animate-spin mx-auto" />
+        <div className="h-8 w-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
         <div className="text-zinc-500 text-sm mt-3">Loading…</div>
       </div>
     </div>

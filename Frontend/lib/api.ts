@@ -796,9 +796,9 @@ export interface GymMember {
   status: 'active' | 'inactive' | 'suspended'; monthlyFee: number; nextDueDate: string | null;
   daysToDue: number | null; feeStatus: FeeStatus; trainerId: string | null; trainerName: string | null;
 }
-export type GymMemberDetail = GymMember & { photo: string | null; payments: GymPayment[] };
+export type GymMemberDetail = GymMember & { photo: string | null; payments: GymPayment[]; gymName?: string };
 export type GymMemberCard = GymMemberDetail & { gymName: string };
-export type GymTrainerDetail = GymTrainer & { photo: string | null };
+export type GymTrainerDetail = GymTrainer & { photo: string | null; gymName?: string };
 export interface GymTrainer {
   code: string;
   id: string; fullName: string; phone: string | null; email: string | null; isActive: boolean;

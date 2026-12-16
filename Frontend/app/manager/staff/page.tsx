@@ -228,7 +228,7 @@ export default function ManagerStaffPage() {
                                     setScheduleForm({ shiftType: 'morning', shiftDate: new Date().toISOString().slice(0, 10), notes: '' });
                                     setScheduleOpen(true);
                                 }}
-                                className="text-red-400 hover:text-red-300 text-xs font-medium flex items-center gap-1"
+                                className="text-blue-400 hover:text-blue-300 text-xs font-medium flex items-center gap-1"
                             >
                                 <Calendar size={12} /> Assign Shift
                             </button>

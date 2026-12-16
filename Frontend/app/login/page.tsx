@@ -120,7 +120,7 @@ function LoginForm() {
     };
 
     return (
-        <div className="min-h-screen bg-app text-white flex relative overflow-hidden selection:bg-red-600/30">
+        <div className="min-h-screen bg-app text-white flex relative overflow-hidden selection:bg-blue-600/30">
             {/* Grid — matches dashboard, fades towards center */}
             <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#3c3c3c35_1px,transparent_1px),linear-gradient(to_bottom,#3c3c3c35_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,transparent_40%,black_90%)] pointer-events-none" />
 
@@ -131,11 +131,11 @@ function LoginForm() {
                     <h1 className="text-4xl sm:text-5xl font-bold mb-4 leading-tight">
                         {roleForUi ? (
                             <>
-                                Sign in as <span className="text-red-500">{roleLabel}</span>
+                                Sign in as <span className="text-blue-500">{roleLabel}</span>
                             </>
                         ) : (
                             <>
-                                Sign in to <span className="text-red-500">your gym</span>
+                                Sign in to <span className="text-blue-500">your gym</span>
                             </>
                         )}
                     </h1>
@@ -177,14 +177,14 @@ function LoginForm() {
                         <div className="space-y-2">
                             <label htmlFor="login-email" className="block text-sm font-medium text-zinc-300">{roleForUi === "admin" ? "Admin email" : roleForUi === "member" ? "Member ID or mobile" : "Email or Member ID"}</label>
                             <div className="relative group">
-                                <Mail className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-red-500 transition-colors pointer-events-none" size={18} />
+                                <Mail className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-blue-500 transition-colors pointer-events-none" size={18} />
                                 <input
                                     id="login-email"
                                     type="text"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all"
-                                    placeholder={roleForUi === "admin" ? "Admin email" : "Member ID (GYM-0001) or mobile"}
+                                    className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
+                                    placeholder={roleForUi === "admin" ? "Admin email" : "Member ID or mobile number"}
                                     required
                                     autoComplete="username"
                                 />
@@ -197,13 +197,13 @@ function LoginForm() {
                                 
                             </div>
                             <div className="relative group">
-                                <Lock className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-red-500 transition-colors pointer-events-none" size={18} />
+                                <Lock className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-blue-500 transition-colors pointer-events-none" size={18} />
                                 <input
                                     id="login-password"
                                     type="password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all"
+                                    className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
                                     placeholder="••••••••"
                                     required
                                     autoComplete="current-password"
@@ -219,7 +219,7 @@ function LoginForm() {
                                     type="text"
                                     value={gymCode}
                                     onChange={(e) => setGymCode(e.target.value)}
-                                    className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-500 font-mono uppercase tracking-wider focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all"
+                                    className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 px-4 text-white placeholder-zinc-500 font-mono uppercase tracking-wider focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
                                     placeholder="Ask your gym for the code"
                                     autoComplete="off"
                                     spellCheck={false}
@@ -232,13 +232,13 @@ function LoginForm() {
                             <div className="space-y-2">
                                 <label htmlFor="login-key" className="block text-sm font-medium text-zinc-300">Admin access key</label>
                                 <div className="relative group">
-                                    <KeyRound className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-red-500 transition-colors pointer-events-none" size={18} />
+                                    <KeyRound className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-blue-500 transition-colors pointer-events-none" size={18} />
                                     <input
                                         id="login-key"
                                         type="text"
                                         value={accessKey}
                                         onChange={(e) => setAccessKey(e.target.value)}
-                                        className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-4 text-white placeholder-zinc-500 font-mono tracking-wider focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all"
+                                        className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-4 text-white placeholder-zinc-500 font-mono tracking-wider focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
                                         placeholder="XXXXX-XXXXX-XXXXX-XXXXX"
                                         autoComplete="off"
                                         spellCheck={false}
@@ -254,7 +254,7 @@ function LoginForm() {
                             type="submit"
                             disabled={isLoading || Date.now() < cooldownUntil}
                             className={cn(
-                                "w-full py-3.5 rounded-xl font-bold text-white bg-red-700 hover:bg-red-800 transition-all shadow-lg shadow-red-600/10 flex items-center justify-center gap-2",
+                                "w-full py-3.5 rounded-xl font-bold text-white bg-blue-700 hover:bg-blue-800 transition-all shadow-lg shadow-blue-600/10 flex items-center justify-center gap-2",
                                 isLoading && "opacity-70 cursor-not-allowed"
                             )}
                         >
@@ -280,7 +280,7 @@ export default function Login() {
     return (
         <Suspense fallback={
             <div className="min-h-screen bg-app flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
+                <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
             </div>
         }>
             <LoginForm />

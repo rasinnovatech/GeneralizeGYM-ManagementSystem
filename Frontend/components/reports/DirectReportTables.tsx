@@ -50,9 +50,9 @@ export function DirectReportTables({ data }: { data: any }) {
     if (!hasAny) return null;
 
     return (
-        <Card padding="lg" className={cn(reportSectionCard, 'border-red-500/15')}>
+        <Card padding="lg" className={cn(reportSectionCard, 'border-blue-500/15')}>
             <h3 className="text-white font-semibold mb-1 flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-red-500/80" aria-hidden />
+                <span className="h-2 w-2 rounded-full bg-blue-500/80" aria-hidden />
                 Detailed business records
             </h3>
             <p className="text-zinc-500 text-xs mb-4">Detailed records for operational review in the selected period.</p>

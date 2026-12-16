@@ -1,10 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
     ArrowRight, UserPlus, Wallet, UserCheck, Bell, IdCard, BarChart3, ShieldCheck, LayoutDashboard, Users, ScanLine,
 } from 'lucide-react';
 import { useAuth, dashboardPathForRole } from '@/context/AuthContext';
+
+// The 3D scene loads after the page, only here, and only in the browser.
+const GymScene = dynamic(() => import('@/components/three/GymScene'), { ssr: false });
 
 const FEATURES = [
     { icon: UserPlus, title: 'Front-desk admission', text: 'Register a member in one form: name, father name, CNIC, mobile, address, trainer and first fee.' },
@@ -18,7 +22,7 @@ const FEATURES = [
 ];
 
 const STEPS = [
-    { n: '1', title: 'Admit', text: 'Front desk fills the admission form. The member gets an ID such as GYM-0001.' },
+    { n: '1', title: 'Admit', text: 'Front desk fills the admission form. The member gets a personal ID and a digital card with a QR code.' },
     { n: '2', title: 'Collect', text: 'Fee is recorded and the next due date moves forward one month.' },
     { n: '3', title: 'Remind', text: 'Two days before the due date a WhatsApp reminder appears for one-tap sending.' },
     { n: '4', title: 'Track', text: 'Admin watches members, revenue and trainers live from the dashboard.' },
@@ -29,23 +33,24 @@ export default function HomePage() {
     const signedIn = !isLoading && isAuthenticated && user;
 
     return (
-        <div className="min-h-screen bg-app text-white selection:bg-red-600/30">
-            <section id="home" className="relative flex min-h-[88vh] items-center justify-center pt-28 pb-16">
-                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#3c3c3c35_1px,transparent_1px),linear-gradient(to_bottom,#3c3c3c35_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
-                <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
-                    <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
-                        Run your gym <span className="text-red-500">without the paper register</span>
+        <div className="relative min-h-screen bg-app text-white selection:bg-blue-600/30">
+            <GymScene />
+            <section id="home" className="relative z-10 flex min-h-[88vh] items-center pt-28 pb-16">
+                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,255,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,255,0.07)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:radial-gradient(ellipse_at_center,black_15%,transparent_72%)]" />
+                <div className="relative z-10 mx-auto w-full max-w-6xl px-6 text-center lg:text-left">
+                    <h1 className="text-4xl font-bold tracking-tight sm:text-6xl lg:max-w-2xl">
+                        Run your gym <span className="text-gradient-blue">without the paper register</span>
                     </h1>
-                    <p className="mx-auto mt-6 max-w-2xl text-lg text-zinc-400">
+                    <p className="mx-auto mt-6 max-w-2xl text-lg text-zinc-300 lg:mx-0 lg:max-w-xl">
                         Admissions, monthly fees, revenue, trainers and WhatsApp fee reminders in one simple system.
                     </p>
 
                     {signedIn ? (
-                        <div className="mt-10 flex flex-col items-center gap-3">
+                        <div className="mt-10 flex flex-col items-center gap-3 lg:items-start">
                             <p className="text-zinc-400">Signed in as <span className="text-white">{user.fullName}</span></p>
                             <Link
                                 href={dashboardPathForRole(user.role)}
-                                className="inline-flex items-center gap-2 rounded-xl bg-red-700 px-8 py-4 font-bold hover:bg-red-800 transition-colors"
+                                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-8 py-4 font-bold shadow-lg shadow-blue-600/30 hover:bg-blue-500 transition-colors"
                             >
                                 <LayoutDashboard size={20} />
                                 {user.role === 'member' ? 'Open my card' : 'Open admin dashboard'}
@@ -53,20 +58,20 @@ export default function HomePage() {
                             </Link>
                         </div>
                     ) : (
-                        <div className="mt-10 grid gap-4 sm:grid-cols-2 max-w-2xl mx-auto text-left">
-                            <Link href="/login?role=admin" className="group rounded-2xl border border-zinc-700 bg-zinc-800/60 p-6 hover:border-red-600 transition-colors">
-                                <ShieldCheck className="text-red-500" size={28} />
+                        <div className="mt-10 grid gap-4 sm:grid-cols-2 max-w-2xl mx-auto lg:mx-0 text-left">
+                            <Link href="/login?role=admin" className="group glass tilt-3d rounded-2xl p-6 hover:border-blue-400/60">
+                                <ShieldCheck className="text-blue-500" size={28} />
                                 <div className="mt-4 text-xl font-bold">Admin / Owner</div>
                                 <p className="mt-1 text-sm text-zinc-400">Members, payments, trainers, revenue and reminders.</p>
-                                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-red-400 group-hover:gap-2 transition-all">
+                                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-400 group-hover:gap-2 transition-all">
                                     Admin login <ArrowRight size={16} />
                                 </span>
                             </Link>
-                            <Link href="/login?role=member" className="group rounded-2xl border border-zinc-700 bg-zinc-800/60 p-6 hover:border-red-600 transition-colors">
-                                <Users className="text-red-500" size={28} />
+                            <Link href="/login?role=member" className="group glass tilt-3d rounded-2xl p-6 hover:border-blue-400/60">
+                                <Users className="text-blue-500" size={28} />
                                 <div className="mt-4 text-xl font-bold">Member</div>
                                 <p className="mt-1 text-sm text-zinc-400">See your card, trainer, due date and payment history.</p>
-                                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-red-400 group-hover:gap-2 transition-all">
+                                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-400 group-hover:gap-2 transition-all">
                                     Member login <ArrowRight size={16} />
                                 </span>
                             </Link>
@@ -75,36 +80,36 @@ export default function HomePage() {
                 </div>
             </section>
 
-            <section id="features" className="mx-auto max-w-6xl px-6 py-20">
-                <h2 className="text-3xl font-bold text-center">Everything the front desk needs</h2>
+            <section id="features" className="relative z-10 mx-auto max-w-6xl px-6 py-24">
+                <h2 className="text-3xl font-bold text-center lg:text-right">Everything the front desk needs</h2>
                 <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {FEATURES.map(f => (
-                        <div key={f.title} className="rounded-2xl border border-zinc-700 bg-zinc-800/50 p-5">
-                            <f.icon className="text-red-500" size={24} />
+                        <div key={f.title} className="glass tilt-3d rounded-2xl p-5">
+                            <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-500/15 text-blue-300"><f.icon size={22} /></span>
                             <h3 className="mt-3 font-semibold">{f.title}</h3>
-                            <p className="mt-1 text-sm text-zinc-400">{f.text}</p>
+                            <p className="mt-1 text-sm text-zinc-300">{f.text}</p>
                         </div>
                     ))}
                 </div>
             </section>
 
-            <section id="how-it-works" className="mx-auto max-w-5xl px-6 pb-24">
-                <h2 className="text-3xl font-bold text-center">How it works</h2>
+            <section id="how-it-works" className="relative z-10 mx-auto max-w-5xl px-6 pb-28 pt-10">
+                <h2 className="text-3xl font-bold text-center lg:text-left">How it works</h2>
                 <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {STEPS.map(s => (
-                        <li key={s.n} className="rounded-2xl border border-zinc-700 p-5">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-700 text-sm font-bold">{s.n}</span>
+                        <li key={s.n} className="glass tilt-3d rounded-2xl p-5">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-sm font-bold shadow-md shadow-blue-600/30">{s.n}</span>
                             <h3 className="mt-3 font-semibold">{s.title}</h3>
-                            <p className="mt-1 text-sm text-zinc-400">{s.text}</p>
+                            <p className="mt-1 text-sm text-zinc-300">{s.text}</p>
                         </li>
                     ))}
                 </ol>
             </section>
 
-            <footer className="border-t border-zinc-800 py-8 text-center text-sm text-zinc-500">
-                Gym Management System · Proof of concept
+            <footer className="relative z-10 border-t border-white/10 py-8 text-center text-sm text-zinc-400">
+                Gym Management System
                 <span aria-hidden="true"> · </span>
-                <Link href="/super/login" className="text-zinc-600 hover:text-zinc-300 transition-colors">Team login</Link>
+                <Link href="/super/login" className="text-zinc-500 hover:text-zinc-200 transition-colors">Team login</Link>
             </footer>
         </div>
     );

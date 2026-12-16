@@ -189,8 +189,8 @@ export default function TrainerSchedulePage() {
                     {upcoming.map(s => (
                         <div key={s.id} className="flex min-w-0 flex-col gap-3 bg-zinc-800/30 rounded-xl p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                             <div className="flex min-w-0 flex-1 items-center gap-3">
-                                <div className="w-10 h-10 rounded-full bg-red-600/20 flex items-center justify-center shrink-0">
-                                    <User size={18} className="text-red-400" />
+                                <div className="w-10 h-10 rounded-full bg-blue-600/20 flex items-center justify-center shrink-0">
+                                    <User size={18} className="text-blue-400" />
                                 </div>
                                 <div className="min-w-0">
                                     <p className="break-words font-semibold text-white">{s.memberName}</p>
@@ -240,7 +240,7 @@ export default function TrainerSchedulePage() {
                                     disabled={!!actionLoading}
                                     onClick={() => setCancelModal(s.id)}
                                     title="Cancel session"
-                                    className="text-[11px] px-2 py-1 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors disabled:opacity-50 inline-flex items-center gap-1"
+                                    className="text-[11px] px-2 py-1 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition-colors disabled:opacity-50 inline-flex items-center gap-1"
                                 >
                                     <XCircle size={12} /> Cancel
                                 </button>

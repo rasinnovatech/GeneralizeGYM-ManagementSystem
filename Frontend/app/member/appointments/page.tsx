@@ -308,7 +308,7 @@ export default function AppointmentsPage() {
             <div className="flex gap-2 flex-wrap">
                 {(['all', 'booked', 'confirmed', 'completed', 'cancelled'] as const).map(f => (
                     <button key={f} onClick={() => setFilter(f)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all ${filter === f ? 'bg-red-600 text-white border border-red-500' : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50'}`}>
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all ${filter === f ? 'bg-blue-600 text-white border border-blue-500' : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50'}`}>
                         {displayFilter(f)}
                     </button>
                 ))}
@@ -353,7 +353,7 @@ export default function AppointmentsPage() {
                                     <button
                                         onClick={() => setCancelModal({ id: s.id, trainerName: s.trainerName })}
                                         title="Cancel session"
-                                        className="shrink-0 p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
+                                        className="shrink-0 p-1.5 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition-colors"
                                     >
                                         <X size={14} />
                                     </button>

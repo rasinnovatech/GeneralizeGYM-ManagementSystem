@@ -346,7 +346,7 @@ export function DoorQrCheckIn({
 
                 <div
                     className={`relative rounded-2xl border overflow-hidden bg-zinc-950/60 ${
-                        cameraOn ? 'border-red-500/40' : 'border-zinc-800'
+                        cameraOn ? 'border-blue-500/40' : 'border-zinc-800'
                     } aspect-square`}
                 >
                     <video
@@ -370,10 +370,10 @@ export function DoorQrCheckIn({
                                 className="relative rounded-2xl border border-zinc-200/20 shadow-[0_0_0_9999px_rgba(0,0,0,0.25)]"
                                 style={guideStyle}
                             >
-                                <div className="absolute -top-0.5 -left-0.5 w-7 h-7 border-l-2 border-t-2 border-red-300/90 rounded-tl-md" />
-                                <div className="absolute -top-0.5 -right-0.5 w-7 h-7 border-r-2 border-t-2 border-red-300/90 rounded-tr-md" />
-                                <div className="absolute -bottom-0.5 -left-0.5 w-7 h-7 border-l-2 border-b-2 border-red-300/90 rounded-bl-md" />
-                                <div className="absolute -bottom-0.5 -right-0.5 w-7 h-7 border-r-2 border-b-2 border-red-300/90 rounded-br-md" />
+                                <div className="absolute -top-0.5 -left-0.5 w-7 h-7 border-l-2 border-t-2 border-blue-300/90 rounded-tl-md" />
+                                <div className="absolute -top-0.5 -right-0.5 w-7 h-7 border-r-2 border-t-2 border-blue-300/90 rounded-tr-md" />
+                                <div className="absolute -bottom-0.5 -left-0.5 w-7 h-7 border-l-2 border-b-2 border-blue-300/90 rounded-bl-md" />
+                                <div className="absolute -bottom-0.5 -right-0.5 w-7 h-7 border-r-2 border-b-2 border-blue-300/90 rounded-br-md" />
                                 <div className="absolute inset-x-0 -bottom-8 flex justify-center">
                                     <span className="text-[11px] text-zinc-300 bg-zinc-900/70 border border-zinc-700 rounded-full px-2 py-1">
                                         Keep QR inside the frame

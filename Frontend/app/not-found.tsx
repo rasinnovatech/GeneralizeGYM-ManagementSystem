@@ -6,7 +6,7 @@ import { Home, ArrowLeft, Dumbbell } from "lucide-react";
 
 export default function NotFound() {
     return (
-        <div className="min-h-screen bg-app text-white flex flex-col items-center justify-center relative overflow-hidden selection:bg-red-600/30">
+        <div className="min-h-screen bg-app text-white flex flex-col items-center justify-center relative overflow-hidden selection:bg-blue-600/30">
             {/* Grid — matches auth theme */}
             <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#3c3c3c35_1px,transparent_1px),linear-gradient(to_bottom,#3c3c3c35_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,transparent_40%,black_90%)] pointer-events-none" />
 
@@ -19,7 +19,7 @@ export default function NotFound() {
                         404
                     </h1>
                     <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-red-700 to-red-600 flex items-center justify-center shadow-2xl shadow-red-600/30">
+                        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-700 to-blue-600 flex items-center justify-center shadow-2xl shadow-blue-600/30">
                             <Dumbbell className="text-white" size={40} />
                         </div>
                     </div>
@@ -35,7 +35,7 @@ export default function NotFound() {
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                     <Link
                         href="/"
-                        className="px-8 py-3.5 bg-red-700 hover:bg-red-800 text-white font-bold rounded-xl transition-all shadow-lg shadow-red-600/10 flex items-center justify-center gap-2"
+                        className="px-8 py-3.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl transition-all shadow-lg shadow-blue-600/10 flex items-center justify-center gap-2"
                     >
                         <Home size={18} />
                         Back to Home

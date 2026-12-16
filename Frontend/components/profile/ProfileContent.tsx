@@ -221,7 +221,7 @@ export function ProfileContent({ isMember = false }: ProfileContentProps) {
   if (profileLoading || !user) {
     return (
       <div className="flex items-center justify-center min-h-[200px]">
-        <Loader2 className="w-8 h-8 animate-spin text-red-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
       </div>
     );
   }
@@ -243,7 +243,7 @@ export function ProfileContent({ isMember = false }: ProfileContentProps) {
   return (
     <div className="space-y-8">
       <div className="relative rounded-2xl overflow-hidden border border-zinc-800">
-        <div className="h-32 sm:h-40 relative bg-gradient-to-br from-zinc-800 via-zinc-800/90 to-red-900/30">
+        <div className="h-32 sm:h-40 relative bg-gradient-to-br from-zinc-800 via-zinc-800/90 to-blue-900/30">
           {showCover && (
             <img
               src={authAPI.profileCoverUrl(user?.id, coverMediaVersion)}
@@ -267,7 +267,7 @@ export function ProfileContent({ isMember = false }: ProfileContentProps) {
         </div>
         <div className="relative -mt-16 sm:-mt-20 px-6 pb-6 flex flex-col sm:flex-row sm:items-end gap-4">
           <div className="relative shrink-0">
-            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-[#1e1e1e] bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center text-white font-bold text-3xl sm:text-4xl shadow-xl overflow-hidden">
+            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-[#0a1226] bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-white font-bold text-3xl sm:text-4xl shadow-xl overflow-hidden">
               {showAvatar ? (
                 <img src={authAPI.profileAvatarUrl(user?.id, avatarMediaVersion)} alt="Avatar" className="w-full h-full object-cover" onError={() => setAvatarFailed(true)} key={`avatar-${user?.id}-${avatarMediaVersion}`} />
               ) : (
@@ -279,7 +279,7 @@ export function ProfileContent({ isMember = false }: ProfileContentProps) {
               type="button"
               onClick={() => avatarInputRef.current?.click()}
               disabled={avatarUploading}
-              className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-zinc-800 border-2 border-[#1e1e1e] flex items-center justify-center text-white hover:bg-zinc-700 transition-colors disabled:opacity-50"
+              className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-zinc-800 border-2 border-[#0a1226] flex items-center justify-center text-white hover:bg-zinc-700 transition-colors disabled:opacity-50"
               title="Change avatar"
             >
               {avatarUploading ? <Loader2 size={18} className="animate-spin" /> : <Camera size={18} />}
@@ -469,7 +469,7 @@ export function ProfileContent({ isMember = false }: ProfileContentProps) {
             <select
               value={editForm.gender ?? ''}
               onChange={e => setEditForm(f => ({ ...f, gender: e.target.value || null }))}
-              className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-red-600"
+              className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-blue-600"
             >
               {GENDER_OPTIONS.map(o => (
                 <option key={o.value || 'none'} value={o.value}>{o.label}</option>
@@ -618,7 +618,7 @@ function IdResubmitForm({
             onFrontChange(null);
             onBackChange(null);
           }}
-          className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-red-600"
+          className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-blue-600"
         >
           <option value="nic">National Identity Card</option>
           <option value="driving_license">Driving License</option>
@@ -661,7 +661,7 @@ function IdResubmitForm({
       {uploading && (
         <div className="space-y-1">
           <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">
-            <div className="h-full bg-red-600 transition-all" style={{ width: `${uploadProgress}%` }} />
+            <div className="h-full bg-blue-600 transition-all" style={{ width: `${uploadProgress}%` }} />
           </div>
           <p className="text-xs text-zinc-500">Uploading… {uploadProgress}%</p>
         </div>

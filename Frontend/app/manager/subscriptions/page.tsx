@@ -172,7 +172,7 @@ export default function ManagerSubscriptionsPage() {
             <div className="flex gap-2">
                 {(['plans', 'subscriptions'] as const).map(t => (
                     <button key={t} onClick={() => setTab(t)}
-                        className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize transition-all ${tab === t ? 'bg-red-600 text-white' : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50'}`}>
+                        className={`px-4 py-2 rounded-xl text-sm font-semibold capitalize transition-all ${tab === t ? 'bg-blue-600 text-white' : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50'}`}>
                         {t === 'plans' ? 'Subscription Plans' : 'All Subscriptions'}
                     </button>
                 ))}
@@ -207,7 +207,7 @@ export default function ManagerSubscriptionsPage() {
                                             </span>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <button onClick={() => openEdit(p)} className="text-red-400 hover:text-red-300 text-sm font-medium flex items-center gap-1">
+                                            <button onClick={() => openEdit(p)} className="text-blue-400 hover:text-blue-300 text-sm font-medium flex items-center gap-1">
                                                 <Pencil size={14} /> Edit
                                             </button>
                                         </td>
@@ -227,7 +227,7 @@ export default function ManagerSubscriptionsPage() {
                     <div className="flex gap-2 flex-wrap">
                         {(['all', 'active', 'pending_payment', 'expired', 'cancelled', 'grace_period'] as const).map(f => (
                             <button key={f} onClick={() => setSubsFilter(f)}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all ${subsFilter === f ? 'bg-red-600 text-white border border-red-500' : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50'}`}>
+                                className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all ${subsFilter === f ? 'bg-blue-600 text-white border border-blue-500' : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50'}`}>
                                 {f.replace('_', ' ')}
                             </button>
                         ))}

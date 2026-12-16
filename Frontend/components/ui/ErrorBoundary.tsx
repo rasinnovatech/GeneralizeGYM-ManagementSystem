@@ -53,7 +53,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
                     </div>
                     <button
                         onClick={this.handleRetry}
-                        className="flex items-center gap-2 px-5 py-2.5 bg-red-700 text-white rounded-xl hover:bg-red-600 transition-colors font-medium text-sm"
+                        className="flex items-center gap-2 px-5 py-2.5 bg-blue-700 text-white rounded-xl hover:bg-blue-600 transition-colors font-medium text-sm"
                     >
                         <RefreshCw size={16} />
                         Try Again

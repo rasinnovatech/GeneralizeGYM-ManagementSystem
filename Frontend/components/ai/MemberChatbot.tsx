@@ -165,7 +165,7 @@ export function MemberChatbot({ role = 'member' }: MemberChatbotProps) {
         >
           <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-red-600">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-blue-600">
                 <Bot size={18} className="text-white" />
               </span>
               <div>
@@ -190,7 +190,7 @@ export function MemberChatbot({ role = 'member' }: MemberChatbotProps) {
               <div key={i} className={`text-sm px-3 py-2.5 rounded-2xl max-w-[82%] leading-relaxed ${
                 m.role === 'assistant'
                   ? 'bg-zinc-800 text-zinc-100 border border-zinc-700/70 shadow-sm'
-                  : 'bg-red-600/25 text-zinc-50 ml-auto shadow-sm'
+                  : 'bg-blue-600/25 text-zinc-50 ml-auto shadow-sm'
               }`}>
                 <ChatMarkdown text={m.text} variant={m.role === 'user' ? 'user' : 'assistant'} />
               </div>
@@ -222,13 +222,13 @@ export function MemberChatbot({ role = 'member' }: MemberChatbotProps) {
                 onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
                 disabled={!historyReady || loading}
                 placeholder={role === 'manager' ? 'Ask about branch ops, revenue, staffing…' : 'Ask about your training, plan, or schedule…'}
-                className="flex-1 min-w-0 bg-zinc-900 text-white border border-zinc-700 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500/70 disabled:opacity-50"
+                className="flex-1 min-w-0 bg-zinc-900 text-white border border-zinc-700 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/70 disabled:opacity-50"
               />
               <button
                 type="button"
                 onClick={() => send()}
                 disabled={!historyReady || loading}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-600 hover:bg-red-700 text-white disabled:opacity-60 shadow-md"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-60 shadow-md"
                 aria-label="Send message"
               >
                 <Send size={15} />

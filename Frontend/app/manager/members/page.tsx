@@ -182,7 +182,7 @@ export default function ManagerMembersPage() {
                             key={f}
                             onClick={() => setFilter(f)}
                             className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all ${filter === f
-                                ? 'bg-red-600 text-white border border-red-500'
+                                ? 'bg-blue-600 text-white border border-blue-500'
                                 : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50 hover:text-white'
                                 }`}
                         >
@@ -224,7 +224,7 @@ export default function ManagerMembersPage() {
                                     <td className="px-5 py-4 text-center">
                                         <button
                                             onClick={() => openEdit(m)}
-                                            className="inline-flex items-center gap-1.5 text-sm text-red-400 hover:text-red-300 font-medium transition-colors"
+                                            className="inline-flex items-center gap-1.5 text-sm text-blue-400 hover:text-blue-300 font-medium transition-colors"
                                         >
                                             <Pencil size={14} /> Edit
                                         </button>

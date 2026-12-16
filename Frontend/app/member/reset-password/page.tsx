@@ -68,7 +68,7 @@ function ResetPasswordContent() {
 
                 <Link
                     href="/login"
-                    className="w-full py-3.5 rounded-xl font-bold text-white bg-red-700 hover:bg-red-800 transition-all shadow-lg shadow-red-600/25 flex items-center justify-center gap-2"
+                    className="w-full py-3.5 rounded-xl font-bold text-white bg-blue-700 hover:bg-blue-800 transition-all shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2"
                 >
                     Go to Login <ArrowRight size={18} />
                 </Link>
@@ -94,7 +94,7 @@ function ResetPasswordContent() {
                 <div className="space-y-2 relative">
                     <label htmlFor="reset-password-new" className="text-sm font-medium text-zinc-300">New Password</label>
                     <div className="relative group">
-                        <Lock className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-red-500 transition-colors pointer-events-none" size={18} />
+                        <Lock className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-blue-500 transition-colors pointer-events-none" size={18} />
                         <input
                             id="reset-password-new"
                             type={showPassword ? "text" : "password"}
@@ -102,7 +102,7 @@ function ResetPasswordContent() {
                             onChange={(e) => setPassword(e.target.value)}
                             onFocus={() => setPasswordFocused(true)}
                             onBlur={() => setPasswordFocused(false)}
-                            className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-12 text-white placeholder-zinc-600 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all"
+                            className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-12 text-white placeholder-zinc-600 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
                             placeholder="Create password"
                             required
                             autoComplete="new-password"
@@ -143,13 +143,13 @@ function ResetPasswordContent() {
                 <div className="space-y-2">
                     <label htmlFor="reset-password-confirm" className="text-sm font-medium text-zinc-300">Confirm Password</label>
                     <div className="relative group">
-                        <Lock className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-red-500 transition-colors pointer-events-none" size={18} />
+                        <Lock className="absolute left-3 top-3.5 text-zinc-500 group-focus-within:text-blue-500 transition-colors pointer-events-none" size={18} />
                         <input
                             id="reset-password-confirm"
                             type={showConfirmPassword ? "text" : "password"}
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-12 text-white placeholder-zinc-600 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all"
+                            className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-12 text-white placeholder-zinc-600 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
                             placeholder="Confirm new password"
                             required
                             autoComplete="new-password"
@@ -170,7 +170,7 @@ function ResetPasswordContent() {
                     type="submit"
                     disabled={isLoading}
                     className={cn(
-                        "w-full py-3.5 rounded-xl font-bold text-white bg-red-700 hover:bg-red-800 transition-all shadow-lg shadow-red-600/25 flex items-center justify-center gap-2 mt-4",
+                        "w-full py-3.5 rounded-xl font-bold text-white bg-blue-700 hover:bg-blue-800 transition-all shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 mt-4",
                         isLoading && "opacity-70 cursor-not-allowed"
                     )}
                 >
@@ -183,13 +183,13 @@ function ResetPasswordContent() {
 
 export default function ResetPassword() {
     return (
-        <div className="min-h-screen bg-app text-white flex items-center justify-center p-6 relative overflow-hidden selection:bg-red-600/30">
+        <div className="min-h-screen bg-app text-white flex items-center justify-center p-6 relative overflow-hidden selection:bg-blue-600/30">
             {/* Grid — matches auth theme */}
             <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#3c3c3c35_1px,transparent_1px),linear-gradient(to_bottom,#3c3c3c35_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,transparent_40%,black_90%)] pointer-events-none" />
 
             <Suspense fallback={
                 <div className="w-full max-w-md bg-zinc-800/80 backdrop-blur-xl border border-zinc-700 p-8 rounded-3xl shadow-2xl relative z-10 text-center">
-                    <Loader2 className="text-red-600 animate-spin mx-auto" size={32} />
+                    <Loader2 className="text-blue-600 animate-spin mx-auto" size={32} />
                 </div>
             }>
                 <ResetPasswordContent />

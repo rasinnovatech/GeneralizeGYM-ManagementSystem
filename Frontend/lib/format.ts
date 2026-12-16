@@ -1,5 +1,9 @@
 /** Locale helpers: PKR currency, Karachi dates (e.g. "03 Dec 2026"). */
-export const formatPKR = (n: number): string => `Rs ${Math.round(n).toLocaleString('en-PK')}`;
+/** Rs 3,500, and -Rs 73,000 for a loss (the sign goes before the currency). */
+export const formatPKR = (n: number): string => {
+  const rounded = Math.round(n);
+  return `${rounded < 0 ? '-' : ''}Rs ${Math.abs(rounded).toLocaleString('en-PK')}`;
+};
 
 export function formatDate(ymd: string | null | undefined): string {
   if (!ymd) return '—';

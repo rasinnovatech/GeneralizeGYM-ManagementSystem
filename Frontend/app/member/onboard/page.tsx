@@ -172,7 +172,7 @@ export default function Onboard() {
 const stepLabels = ['ID Verification', 'Experience', 'Goals'];
 
     return (
-        <div className="min-h-screen bg-app text-white flex flex-col items-center justify-center p-6 relative overflow-hidden selection:bg-red-600/30">
+        <div className="min-h-screen bg-app text-white flex flex-col items-center justify-center p-6 relative overflow-hidden selection:bg-blue-600/30">
             <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#3c3c3c35_1px,transparent_1px),linear-gradient(to_bottom,#3c3c3c35_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,transparent_40%,black_90%)] pointer-events-none" />
 
             <div className="w-full max-w-xl relative z-10">
@@ -186,7 +186,7 @@ const stepLabels = ['ID Verification', 'Experience', 'Goals'];
                                 <div className="flex flex-col items-center gap-0.5">
                                     <div className={cn(
                                         'w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold transition-all',
-                                        isDone ? 'bg-emerald-500 text-white' : isActive ? 'bg-red-600 text-white' : 'bg-zinc-800 text-zinc-500'
+                                        isDone ? 'bg-emerald-500 text-white' : isActive ? 'bg-blue-600 text-white' : 'bg-zinc-800 text-zinc-500'
                                     )}>
                                         {isDone ? <CheckCircle size={18} /> : stepNum}
                                     </div>
@@ -225,7 +225,7 @@ const stepLabels = ['ID Verification', 'Experience', 'Goals'];
                                         id="onboard-doc-type"
                                         value={documentType}
                                         onChange={e => { setDocumentType(e.target.value as DocType); setDocFront(null); setDocBack(null); setDocFrontPreview(''); setDocBackPreview(''); setIdUploaded(false); setUploadedFrontName(null); setUploadedBackName(null); setError(''); }}
-                                        className="w-full appearance-none bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 pl-4 pr-10 text-white focus:outline-none focus:border-red-600 text-sm cursor-pointer"
+                                        className="w-full appearance-none bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 pl-4 pr-10 text-white focus:outline-none focus:border-blue-600 text-sm cursor-pointer"
                                         aria-label="Document type"
                                     >
                                         <option value="nic" className="bg-zinc-900">National Identity Card</option>
@@ -289,7 +289,7 @@ const stepLabels = ['ID Verification', 'Experience', 'Goals'];
                             {uploading && (
                                 <div className="space-y-1">
                                     <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">
-                                        <div className="h-full bg-red-600 transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
+                                        <div className="h-full bg-blue-600 transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
                                     </div>
                                     <p className="text-xs text-zinc-500">Uploading… {uploadProgress}%</p>
                                 </div>
@@ -302,7 +302,7 @@ const stepLabels = ['ID Verification', 'Experience', 'Goals'];
                         <div className="space-y-5" id="onboard-step-2">
                             <div>
                                 <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                                    <Dumbbell size={22} className="text-red-500 shrink-0" /> Experience
+                                    <Dumbbell size={22} className="text-blue-500 shrink-0" /> Experience
                                 </h2>
                                 <p className="text-zinc-400 text-sm mt-1">Select your level.</p>
                             </div>
@@ -320,27 +320,27 @@ const stepLabels = ['ID Verification', 'Experience', 'Goals'];
                                         onClick={() => update('experienceLevel', opt.value)}
                                         className={cn(
                                             'w-full p-4 rounded-xl border text-left transition-all flex items-center gap-3',
-                                            data.experienceLevel === opt.value ? 'border-red-600 bg-red-600/10' : 'border-zinc-700 bg-zinc-800/50 hover:border-zinc-600'
+                                            data.experienceLevel === opt.value ? 'border-blue-600 bg-blue-600/10' : 'border-zinc-700 bg-zinc-800/50 hover:border-zinc-600'
                                         )}
                                     >
-                                        <opt.icon size={22} className={data.experienceLevel === opt.value ? 'text-red-500' : 'text-zinc-500'} />
+                                        <opt.icon size={22} className={data.experienceLevel === opt.value ? 'text-blue-500' : 'text-zinc-500'} />
                                         <span className="font-medium text-white">{opt.label}</span>
-                                        {data.experienceLevel === opt.value && <CheckCircle size={20} className="text-red-500 ml-auto shrink-0" />}
+                                        {data.experienceLevel === opt.value && <CheckCircle size={20} className="text-blue-500 ml-auto shrink-0" />}
                                     </button>
                                 ))}
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                                 <div>
                                     <label htmlFor="onboard-age" className="block text-sm font-medium text-zinc-300 mb-1">Age</label>
-                                    <input id="onboard-age" type="number" value={data.age} onChange={(e) => update('age', e.target.value)} className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-red-600" placeholder="e.g. 28" />
+                                    <input id="onboard-age" type="number" value={data.age} onChange={(e) => update('age', e.target.value)} className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-blue-600" placeholder="e.g. 28" />
                                 </div>
                                 <div>
                                     <label htmlFor="onboard-weight" className="block text-sm font-medium text-zinc-300 mb-1">Weight (kg)</label>
-                                    <input id="onboard-weight" type="number" value={data.weightKg} onChange={(e) => update('weightKg', e.target.value)} className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-red-600" placeholder="e.g. 74" />
+                                    <input id="onboard-weight" type="number" value={data.weightKg} onChange={(e) => update('weightKg', e.target.value)} className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-blue-600" placeholder="e.g. 74" />
                                 </div>
                                 <div>
                                     <label htmlFor="onboard-height" className="block text-sm font-medium text-zinc-300 mb-1">Height (cm)</label>
-                                    <input id="onboard-height" type="number" value={data.heightCm} onChange={(e) => update('heightCm', e.target.value)} className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-red-600" placeholder="e.g. 172" />
+                                    <input id="onboard-height" type="number" value={data.heightCm} onChange={(e) => update('heightCm', e.target.value)} className="w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-2.5 px-3 text-white focus:outline-none focus:border-blue-600" placeholder="e.g. 172" />
                                 </div>
                             </div>
                         </div>
@@ -350,7 +350,7 @@ const stepLabels = ['ID Verification', 'Experience', 'Goals'];
                         <div className="space-y-5" id="onboard-step-3">
                             <div>
                                 <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                                    <Target size={22} className="text-red-500 shrink-0" /> Fitness Goals
+                                    <Target size={22} className="text-blue-500 shrink-0" /> Fitness Goals
                                 </h2>
                                 <p className="text-zinc-400 text-sm mt-1">Pick one or more goals (tap to select/deselect).</p>
                             </div>
@@ -366,12 +366,12 @@ const stepLabels = ['ID Verification', 'Experience', 'Goals'];
                                             onClick={() => toggleGoal(goal.id)}
                                             className={cn(
                                                 'p-3 rounded-xl border text-left transition-all flex items-center gap-2',
-                                                selected ? 'border-red-600 bg-red-600/10' : 'border-zinc-700 bg-zinc-800/50 hover:border-zinc-600'
+                                                selected ? 'border-blue-600 bg-blue-600/10' : 'border-zinc-700 bg-zinc-800/50 hover:border-zinc-600'
                                             )}
                                         >
-                                            <goal.icon size={18} className={selected ? 'text-red-400' : 'text-zinc-400'} />
+                                            <goal.icon size={18} className={selected ? 'text-blue-400' : 'text-zinc-400'} />
                                             <span className="font-medium text-white text-sm">{goal.label}</span>
-                                            {selected && <CheckCircle size={16} className="text-red-500 ml-auto shrink-0" />}
+                                            {selected && <CheckCircle size={16} className="text-blue-500 ml-auto shrink-0" />}
                                         </button>
                                     );
                                 })}
@@ -405,7 +405,7 @@ const stepLabels = ['ID Verification', 'Experience', 'Goals'];
                                         id="onboard-continue"
                                         type="button"
                                         onClick={() => handleNext()}
-                                        className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-all"
+                                        className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all"
                                     >
                                         Continue <ChevronRight size={18} />
                                     </button>
@@ -416,7 +416,7 @@ const stepLabels = ['ID Verification', 'Experience', 'Goals'];
                                         onClick={handleUploadIdDocs}
                                         disabled={!canUploadStep1 || uploading}
                                         className={cn(
-                                            'flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-all',
+                                            'flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all',
                                             (!canUploadStep1 || uploading) && 'opacity-70 cursor-not-allowed'
                                         )}
                                     >
@@ -430,7 +430,7 @@ const stepLabels = ['ID Verification', 'Experience', 'Goals'];
                                 id="onboard-continue"
                                 type="button"
                                 onClick={() => handleNext()}
-                                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-all"
+                                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all"
                             >
                                 Continue <ChevronRight size={18} />
                             </button>
@@ -441,7 +441,7 @@ const stepLabels = ['ID Verification', 'Experience', 'Goals'];
                                 onClick={handleSubmit}
                                 disabled={submitting}
                                 className={cn(
-                                    'flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-all',
+                                    'flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all',
                                     submitting && 'opacity-70 cursor-not-allowed'
                                 )}
                             >

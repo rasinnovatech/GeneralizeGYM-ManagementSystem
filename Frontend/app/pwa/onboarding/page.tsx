@@ -187,7 +187,7 @@ export default function PwaOnboardingPage() {
     return (
       <div className="min-h-svh bg-app text-white flex items-center justify-center">
         <div className="text-center">
-          <div className="h-8 w-8 border-2 border-red-600 border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="h-8 w-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
           <div className="text-zinc-500 text-sm mt-3">Loading…</div>
         </div>
       </div>
@@ -229,7 +229,7 @@ export default function PwaOnboardingPage() {
                   key={i}
                   className={[
                     "h-1.5 rounded-full transition-all duration-200",
-                    i === step ? "w-9 bg-red-500" : "w-1.5 bg-zinc-700/80",
+                    i === step ? "w-9 bg-blue-500" : "w-1.5 bg-zinc-700/80",
                   ].join(" ")}
                   aria-hidden
                 />

@@ -102,7 +102,7 @@ export default function ManagerReportsPage() {
                             onClick={() => { setSelected(r.id); setReportData(null); }}
                             className={cn('p-4 rounded-xl border cursor-pointer transition-all', selected === r.id ? reportTypeTileActive : reportTypeTileIdle)}
                         >
-                            <r.icon size={16} className={selected === r.id ? 'text-red-400 mb-1' : 'text-zinc-500 mb-1'} />
+                            <r.icon size={16} className={selected === r.id ? 'text-blue-400 mb-1' : 'text-zinc-500 mb-1'} />
                             <p className="text-white text-sm font-semibold">{r.label}</p>
                             <p className="text-zinc-500 text-xs mt-0.5">{r.desc}</p>
                         </div>
@@ -162,7 +162,7 @@ export default function ManagerReportsPage() {
                     {reportData.type === 'revenue' && reportData.byMethod && (
                         <Card padding="lg" className={reportSectionCard}>
                             <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                                <span className="h-2 w-2 rounded-full bg-red-500/70" aria-hidden />
+                                <span className="h-2 w-2 rounded-full bg-blue-500/70" aria-hidden />
                                 Revenue by Payment Method
                             </h3>
                             <div className="overflow-x-auto">
@@ -291,7 +291,7 @@ export default function ManagerReportsPage() {
                                         const pct = found ? (Number(found.count) / max) * 100 : 0;
                                         return (
                                             <div key={h} className="flex-1 flex flex-col items-center gap-0.5">
-                                                <div className="w-full bg-red-500/60 rounded-t" style={{ height: `${pct}%`, minHeight: pct > 0 ? 2 : 0 }} />
+                                                <div className="w-full bg-blue-500/60 rounded-t" style={{ height: `${pct}%`, minHeight: pct > 0 ? 2 : 0 }} />
                                                 {h % 6 === 0 && <span className="text-zinc-500 text-xs">{h}h</span>}
                                             </div>
                                         );

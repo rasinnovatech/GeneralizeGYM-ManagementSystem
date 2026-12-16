@@ -75,8 +75,8 @@ function VerifyEmailContent() {
         <div className="w-full max-w-md bg-zinc-800/80 backdrop-blur-xl border border-zinc-700 p-8 rounded-3xl shadow-2xl relative z-10 text-center">
             {status === 'loading' && (
                 <>
-                    <div className="w-16 h-16 bg-red-700/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <Loader2 className="text-red-600 animate-spin" size={32} />
+                    <div className="w-16 h-16 bg-blue-700/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <Loader2 className="text-blue-600 animate-spin" size={32} />
                     </div>
                     <h2 className="text-2xl font-bold mb-4">{token ? 'Verifying Email...' : 'Loading...'}</h2>
                     <p className="text-zinc-400">{token ? 'Please wait while we verify your account.' : 'Please wait.'}</p>
@@ -85,8 +85,8 @@ function VerifyEmailContent() {
 
             {status === 'pending' && (
                 <>
-                    <div className="w-16 h-16 bg-red-700/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <Mail className="text-red-500" size={32} />
+                    <div className="w-16 h-16 bg-blue-700/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <Mail className="text-blue-500" size={32} />
                     </div>
                     <h2 className="text-2xl font-bold mb-4">Verify Your Email</h2>
                     <p className="text-zinc-400 mb-6 leading-relaxed">{message}</p>
@@ -103,7 +103,7 @@ function VerifyEmailContent() {
 
             {status === 'email_failed' && (
                 <>
-                    <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <div className="w-16 h-16 bg-blue-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
                         <XCircle className="text-red-500" size={32} />
                     </div>
                     <h2 className="text-2xl font-bold mb-4">Verification Email Failed</h2>
@@ -129,7 +129,7 @@ function VerifyEmailContent() {
                     </p>
                     <button
                         onClick={handleContinue}
-                        className="w-full py-3.5 rounded-xl font-bold text-white bg-red-600 hover:bg-red-700 transition-all flex items-center justify-center gap-2"
+                        className="w-full py-3.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all flex items-center justify-center gap-2"
                     >
                         Continue
                     </button>
@@ -138,7 +138,7 @@ function VerifyEmailContent() {
 
             {status === 'error' && (
                 <>
-                    <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <div className="w-16 h-16 bg-blue-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
                         <XCircle className="text-red-500" size={32} />
                     </div>
                     <h2 className="text-2xl font-bold mb-4">Verification Failed</h2>
@@ -160,13 +160,13 @@ function VerifyEmailContent() {
 
 export default function VerifyEmail() {
     return (
-        <div className="min-h-screen bg-app text-white flex items-center justify-center p-6 relative overflow-hidden selection:bg-red-600/30">
+        <div className="min-h-screen bg-app text-white flex items-center justify-center p-6 relative overflow-hidden selection:bg-blue-600/30">
             {/* Grid — matches auth theme */}
             <div className="absolute inset-0 z-0 bg-[linear-gradient(to_right,#3c3c3c35_1px,transparent_1px),linear-gradient(to_bottom,#3c3c3c35_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_at_center,transparent_40%,black_90%)] pointer-events-none" />
 
             <Suspense fallback={
                 <div className="w-full max-w-md bg-zinc-800/80 backdrop-blur-xl border border-zinc-700 p-8 rounded-3xl shadow-2xl relative z-10 text-center">
-                    <Loader2 className="text-red-600 animate-spin mx-auto" size={32} />
+                    <Loader2 className="text-blue-600 animate-spin mx-auto" size={32} />
                 </div>
             }>
                 <VerifyEmailContent />

@@ -19,7 +19,7 @@ export function Label({ children, htmlFor, required, className }: LabelProps) {
             htmlFor={htmlFor}
             className={cn(
                 "block text-sm font-medium text-zinc-300 mb-1.5",
-                required && "after:content-['*'] after:ml-0.5 after:text-red-500",
+                required && "after:content-['*'] after:ml-0.5 after:text-blue-500",
                 className
             )}
         >
@@ -30,7 +30,7 @@ export function Label({ children, htmlFor, required, className }: LabelProps) {
 
 /* ── Input ───────────────────────────────────────────── */
 
-const inputBaseClass = "w-full bg-zinc-800/80 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-red-600 focus:border-red-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed";
+const inputBaseClass = "w-full bg-zinc-800/80 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed";
 
 interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
     label?: string;
@@ -151,7 +151,7 @@ const badgeColorMap: Record<string, string> = {
     zinc: "bg-zinc-500/10 text-zinc-400 border-zinc-500/20",
 };
 
-export function PageHeader({ title, subtitle, actions, action, badge, badgeColor = "red", children }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, actions, action, badge, badgeColor = "blue", children }: PageHeaderProps) {
     const actionContent = actions || action || children;
     return (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -199,7 +199,7 @@ export function EmptyState({ icon: Icon, title, description, action, actionLabel
             {description && <p className="text-sm text-zinc-400 max-w-sm mb-4">{description}</p>}
             {action}
             {actionLabel && onAction && (
-                <button onClick={onAction} className="px-4 py-2 text-sm bg-red-700 text-white rounded-lg hover:bg-red-600 transition-colors font-medium">
+                <button onClick={onAction} className="px-4 py-2 text-sm bg-blue-700 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium">
                     {actionLabel}
                 </button>
             )}
@@ -222,7 +222,7 @@ export function ErrorAlert({ message, onRetry, className }: ErrorAlertProps) {
             {onRetry && (
                 <button
                     onClick={onRetry}
-                    className="shrink-0 text-xs px-3 py-1.5 bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30 transition-colors font-medium"
+                    className="shrink-0 text-xs px-3 py-1.5 bg-blue-500/20 text-blue-400 rounded-lg hover:bg-blue-500/30 transition-colors font-medium"
                 >
                     Retry
                 </button>
@@ -298,7 +298,7 @@ export function Modal({ isOpen, open, onClose, title, description, children, siz
             {/* Panel */}
             <div
                 className={cn(
-                    "relative w-full bg-zinc-800 border border-zinc-700 rounded-2xl shadow-2xl animate-in zoom-in-95 fade-in slide-in-from-bottom-4 duration-300",
+                    "glass relative w-full bg-zinc-800/90 border border-zinc-700 rounded-2xl shadow-2xl animate-in zoom-in-95 fade-in slide-in-from-bottom-4 duration-300",
                     "hover:border-zinc-700/50 transition-colors",
                     sizeMap[size]
                 )}
@@ -364,7 +364,7 @@ export function ConfirmDialog({
             ? "bg-red-700 hover:bg-red-600"
             : variant === "warning"
                 ? "bg-amber-700 hover:bg-amber-600"
-                : "bg-red-700 hover:bg-red-600";
+                : "bg-blue-700 hover:bg-blue-600";
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
@@ -406,16 +406,16 @@ interface LoadingButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const btnVariantMap: Record<string, string> = {
-    primary: "bg-red-700 text-white hover:bg-red-800 border-transparent",
+    primary: "bg-blue-700 text-white hover:bg-blue-800 border-transparent",
     secondary: "bg-zinc-800 text-zinc-100 hover:bg-zinc-700 border-zinc-700",
     danger: "bg-red-900/50 text-red-400 hover:bg-red-900/70 border-red-800/50",
     ghost: "bg-transparent text-zinc-400 hover:text-white hover:bg-zinc-800 border-transparent",
 };
 
 const btnSizeMap: Record<string, string> = {
-    sm: "text-xs px-3 py-1.5",
-    md: "text-sm px-4 py-2.5",
-    lg: "text-base px-6 py-3",
+    sm: "text-xs px-3 py-2 min-h-9",
+    md: "text-sm px-4 py-2.5 min-h-10",
+    lg: "text-base px-6 py-3 min-h-12",
 };
 
 export function LoadingButton({
@@ -485,7 +485,7 @@ export function SearchInput({ value, onChange, placeholder = "Search...", classN
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
-                className="w-full pl-10 pr-4 py-2.5 bg-zinc-800/80 border border-zinc-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-red-600 focus:border-red-600 transition-all"
+                className="w-full pl-10 pr-4 py-2.5 bg-zinc-800/80 border border-zinc-700 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-blue-600 focus:border-blue-600 transition-all"
                 aria-label={ariaLabel ?? placeholder}
             />
         </div>
@@ -519,7 +519,7 @@ export function Tabs({ tabs, activeTab, onChange }: TabsProps) {
                         className={cn(
                             "flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all whitespace-nowrap",
                             activeTab === tabKey
-                                ? "bg-red-700/25 text-red-400 border border-red-600/40"
+                                ? "bg-blue-700/25 text-blue-400 border border-blue-600/40"
                                 : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
                         )}
                     >
@@ -527,7 +527,7 @@ export function Tabs({ tabs, activeTab, onChange }: TabsProps) {
                         {tab.count !== undefined && (
                             <span className={cn(
                                 "text-xs px-1.5 py-0.5 rounded-full",
-                                activeTab === tabKey ? "bg-red-600/30 text-red-400" : "bg-zinc-800 text-zinc-500"
+                                activeTab === tabKey ? "bg-blue-600/30 text-blue-400" : "bg-zinc-800 text-zinc-500"
                             )}>
                                 {tab.count}
                             </span>
@@ -557,7 +557,7 @@ const paddingMap: Record<string, string> = {
 export function Card({ children, className, padding = "md" }: CardProps) {
     return (
         <div className={cn(
-            "bg-zinc-800/60 border border-zinc-700 rounded-2xl",
+            "glass tilt-3d bg-zinc-800/50 border border-zinc-700/70 rounded-2xl",
             paddingMap[padding],
             className
         )}>

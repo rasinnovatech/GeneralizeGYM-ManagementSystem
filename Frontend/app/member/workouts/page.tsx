@@ -59,7 +59,7 @@ interface PlanDetail extends Plan {
 const difficultyColor: Record<string, string> = {
     beginner:     'bg-green-500/20 text-green-400',
     intermediate: 'bg-yellow-500/20 text-yellow-400',
-    advanced:     'bg-red-500/20 text-red-400',
+    advanced:     'bg-blue-500/20 text-blue-400',
 };
 
 const sourceBadgeClass: Record<string, string> = {
@@ -105,7 +105,7 @@ function PlanCardWithHero({
                 <Card
                     padding="none"
                     className={`overflow-hidden transition-all hover:scale-[1.01] ${
-                        selected ? 'border-red-600/60 bg-red-600/5 ring-1 ring-red-500/35' : 'hover:border-zinc-700/50'
+                        selected ? 'border-blue-600/60 bg-blue-600/5 ring-1 ring-blue-500/35' : 'hover:border-zinc-700/50'
                     }`}
                 >
                     <div className="relative h-44 sm:h-48">
@@ -140,7 +140,7 @@ function PlanCardWithHero({
         <div onClick={onSelect}>
             <Card
                 padding="md"
-                className={`cursor-pointer transition-all hover:scale-[1.01] ${selected ? 'border-red-600/60 bg-red-600/5' : 'hover:border-zinc-700/50'}`}
+                className={`cursor-pointer transition-all hover:scale-[1.01] ${selected ? 'border-blue-600/60 bg-blue-600/5' : 'hover:border-zinc-700/50'}`}
             >
                 <div className="flex items-start justify-between mb-3">
                     <div className="flex-1 min-w-0 mr-2">
@@ -334,7 +334,7 @@ export default function WorkoutsPage() {
                             const p = plans[0];
                             if (p) setSelected(p.id);
                         }}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${listTab === 'mine' ? 'bg-red-600 text-white border border-red-500' : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50'}`}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${listTab === 'mine' ? 'bg-blue-600 text-white border border-blue-500' : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50'}`}
                     >
                         My programmes
                     </button>
@@ -346,7 +346,7 @@ export default function WorkoutsPage() {
                             const p = libraryPlans[0];
                             if (p) setSelected(p.id);
                         }}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${listTab === 'library' ? 'bg-red-600 text-white border border-red-500' : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50'}`}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${listTab === 'library' ? 'bg-blue-600 text-white border border-blue-500' : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50'}`}
                     >
                         <Library size={14} /> Library
                     </button>
@@ -590,15 +590,15 @@ export default function WorkoutsPage() {
                                 <p className="text-white text-sm font-semibold mb-3">Programme Overview</p>
                                 <div className="grid grid-cols-3 gap-4">
                                     <div className="text-center">
-                                        <p className="text-2xl font-bold text-red-400">{active.durationWeeks}</p>
+                                        <p className="text-2xl font-bold text-blue-400">{active.durationWeeks}</p>
                                         <p className="text-xs text-zinc-500 mt-0.5">Weeks</p>
                                     </div>
                                     <div className="text-center">
-                                        <p className="text-2xl font-bold text-red-400">{active.daysPerWeek}</p>
+                                        <p className="text-2xl font-bold text-blue-400">{active.daysPerWeek}</p>
                                         <p className="text-xs text-zinc-500 mt-0.5">Days / Week</p>
                                     </div>
                                     <div className="text-center">
-                                        <p className="text-2xl font-bold text-red-400">{days.length}</p>
+                                        <p className="text-2xl font-bold text-blue-400">{days.length}</p>
                                         <p className="text-xs text-zinc-500 mt-0.5">Training days</p>
                                     </div>
                                 </div>
@@ -606,7 +606,7 @@ export default function WorkoutsPage() {
 
                             <div className="bg-zinc-800/30 rounded-xl p-4">
                                 <p className="text-white text-sm font-semibold mb-3 flex items-center gap-2">
-                                    <Dumbbell size={14} className="text-red-400" /> Exercise Programme
+                                    <Dumbbell size={14} className="text-blue-400" /> Exercise Programme
                                 </p>
                                 {days.length === 0 ? (
                                     <p className="text-zinc-500 text-xs">No structured days in this programme yet.</p>
@@ -655,7 +655,7 @@ export default function WorkoutsPage() {
                                                                             </div>
                                                                             {ex.instructions && <p className="text-zinc-500 text-xs mt-1.5 leading-relaxed">{ex.instructions}</p>}
                                                                             {ex.videoUrl && (
-                                                                                <a href={ex.videoUrl} target="_blank" rel="noopener noreferrer" className="text-red-400 text-xs mt-2 inline-block hover:underline">
+                                                                                <a href={ex.videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 text-xs mt-2 inline-block hover:underline">
                                                                                     Watch demo →
                                                                                 </a>
                                                                             )}

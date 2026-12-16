@@ -170,7 +170,7 @@ export default function AdminPlansPage() {
                         <ul className="space-y-1 mb-4">
                             {plan.features.map((f, i) => (
                                 <li key={i} className="flex items-center gap-2 text-zinc-400 text-xs">
-                                    <Check size={12} className="text-red-500 flex-shrink-0" /> {f}
+                                    <Check size={12} className="text-blue-500 flex-shrink-0" /> {f}
                                 </li>
                             ))}
                         </ul>
@@ -186,7 +186,7 @@ export default function AdminPlansPage() {
                                 <button
                                     onClick={() => { toggleActive(plan.id).catch(() => undefined); }}
                                     className={`px-3 py-1 rounded-xl text-xs font-semibold transition-all ${plan.active
-                                        ? 'bg-red-600/20 text-red-400 hover:bg-red-600/30 border border-red-500/30'
+                                        ? 'bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 border border-blue-500/30'
                                         : 'bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 border border-emerald-500/30'
                                         }`}
                                 >

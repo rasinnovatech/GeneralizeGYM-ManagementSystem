@@ -172,8 +172,8 @@ export default function TrainerMembersPage() {
                     <Card key={m.id} padding="md" className="hover:border-zinc-700/50 transition-colors">
                         <div className="flex items-start justify-between mb-4">
                             <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-full bg-red-600/20 flex items-center justify-center">
-                                    <Users size={20} className="text-red-400" />
+                                <div className="w-12 h-12 rounded-full bg-blue-600/20 flex items-center justify-center">
+                                    <Users size={20} className="text-blue-400" />
                                 </div>
                                 <div>
                                     <p className="text-white font-semibold">{m.name}</p>
@@ -228,7 +228,7 @@ export default function TrainerMembersPage() {
                                 <button
                                     key={tab}
                                     onClick={() => setDetailTab(tab)}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${detailTab === tab ? 'bg-red-600/20 text-red-400 border border-red-600/30' : 'text-zinc-400 hover:text-white'}`}
+                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${detailTab === tab ? 'bg-blue-600/20 text-blue-400 border border-blue-600/30' : 'text-zinc-400 hover:text-white'}`}
                                 >
                                     {tab === 'metrics' && <Activity size={12} />}
                                     {tab === 'plans' && <Dumbbell size={12} />}

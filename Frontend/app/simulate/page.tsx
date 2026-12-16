@@ -180,7 +180,7 @@ export default function SimulatePage() {
         <p className="text-zinc-400 mt-2 max-w-2xl text-sm md:text-base leading-relaxed">
           This page mimics real hardware: a time-limited door QR, animated entry, and a mock card network that auto-approves
           valid-length PANs. Open{' '}
-          <span className="text-red-400 font-medium">Check-in</span> on your phone while logged in, allow the camera, and scan
+          <span className="text-blue-400 font-medium">Check-in</span> on your phone while logged in, allow the camera, and scan
           the code below.
         </p>
       </div>
@@ -189,7 +189,7 @@ export default function SimulatePage() {
         <Card padding="lg" className="space-y-6 bg-zinc-900/40 border-zinc-800">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-              <DoorClosed size={20} className="text-red-400 shrink-0" />
+              <DoorClosed size={20} className="text-blue-400 shrink-0" />
               Access door
             </h2>
             <LoadingButton type="button" variant="secondary" icon={RefreshCw} onClick={() => refreshQr().catch(() => undefined)}>

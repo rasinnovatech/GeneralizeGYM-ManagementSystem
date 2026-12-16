@@ -27,7 +27,7 @@ export default function SuperLoginPage() {
     }
   };
 
-  const field = 'w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600';
+  const field = 'w-full bg-zinc-800/80 border border-zinc-700 rounded-xl py-3 pl-10 pr-4 text-white placeholder-zinc-500 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600';
 
   return (
     <div className="min-h-screen bg-app text-white flex items-center justify-center p-6">
@@ -51,7 +51,7 @@ export default function SuperLoginPage() {
             <input id="super-password" className={field} type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </span>
         </label>
-        <button id="super-submit" type="submit" disabled={loading} className="w-full py-3 rounded-xl font-bold bg-red-700 hover:bg-red-800 disabled:opacity-60 flex items-center justify-center gap-2">
+        <button id="super-submit" type="submit" disabled={loading} className="w-full py-3 rounded-xl font-bold bg-blue-700 hover:bg-blue-800 disabled:opacity-60 flex items-center justify-center gap-2">
           {loading ? <Loader2 className="animate-spin" size={18} /> : 'Sign in'}
         </button>
       </form>

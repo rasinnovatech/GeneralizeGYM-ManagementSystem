@@ -108,7 +108,7 @@ export default function TrainerDashboard() {
     const stats = [
         { label: 'Members Assisted', value: String(recentCheckIns.length), icon: Users, color: 'from-blue-600 to-blue-700' },
         { label: 'Check-ins Today', value: String(dashboard?.todayVisits ?? 0), icon: CheckCircle2, color: 'from-green-600 to-green-700' },
-        { label: 'Equipment Issues', value: String(dashboard?.openIssues ?? 0), icon: Wrench, color: 'from-red-600 to-red-700' },
+        { label: 'Equipment Issues', value: String(dashboard?.openIssues ?? 0), icon: Wrench, color: 'from-blue-600 to-blue-700' },
         { label: 'Tasks Pending', value: String(pendingTasks.length), icon: ClipboardList, color: 'from-purple-600 to-purple-700' },
     ];
 
@@ -142,7 +142,7 @@ export default function TrainerDashboard() {
                             toast.error('Shift status update failed', getErrorMessage(err));
                         }
                     }}
-                    className={`shrink-0 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all ${isCheckedIn ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'}`}
+                    className={`shrink-0 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all ${isCheckedIn ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'}`}
                 >
                     {isCheckedIn ? 'Check Out' : 'Check In'}
                 </button>
@@ -163,8 +163,8 @@ export default function TrainerDashboard() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {quickActions.map(({ label, href, icon: Icon }) => (
                     <Link key={href} href={href}
-                        className="bg-zinc-800/80 border border-zinc-700 rounded-2xl p-5 flex flex-col items-center gap-3 transition-all hover:bg-zinc-800 hover:border-red-500/60 hover:scale-[1.02]">
-                        <Icon size={24} className="text-red-500" />
+                        className="bg-zinc-800/80 border border-zinc-700 rounded-2xl p-5 flex flex-col items-center gap-3 transition-all hover:bg-zinc-800 hover:border-blue-500/60 hover:scale-[1.02]">
+                        <Icon size={24} className="text-blue-500" />
                         <span className="text-sm font-semibold text-white">{label}</span>
                     </Link>
                 ))}
@@ -174,7 +174,7 @@ export default function TrainerDashboard() {
                 <Card className="lg:col-span-2">
                     <div className="flex items-center justify-between mb-5">
                         <h2 className="text-lg font-semibold text-white">Recent Check-ins</h2>
-                        <Link href="/trainer/checkin" className="text-sm text-red-500 hover:text-red-400">View All</Link>
+                        <Link href="/trainer/checkin" className="text-sm text-blue-500 hover:text-blue-400">View All</Link>
                     </div>
                     <div className="space-y-3">
                         {recentCheckIns.map((c, i) => (
@@ -215,7 +215,7 @@ export default function TrainerDashboard() {
             <Card padding="lg">
                 <div className="flex items-center justify-between mb-5">
                     <h2 className="text-lg font-semibold text-white">Equipment Status</h2>
-                    <Link href="/trainer/equipment" className="text-sm text-red-500 hover:text-red-400">Manage</Link>
+                    <Link href="/trainer/equipment" className="text-sm text-blue-500 hover:text-blue-400">Manage</Link>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {equipment.map((e, i) => (

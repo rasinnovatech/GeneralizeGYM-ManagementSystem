@@ -70,10 +70,16 @@ function printCard(card: SVGSVGElement) {
     window.print();
 }
 
-type Props = { variant: keyof typeof THEMES; name: string; code: string; photo: string | null };
+type Props = { variant: keyof typeof THEMES; name: string; code: string; photo: string | null; gymName?: string };
 
-export function IdCard({ variant, name, code, photo }: Props) {
+/** Longer gym names get a smaller font so the title never runs into the blade graphic. */
+function titleSize(text: string): number {
+    return Math.max(22, Math.min(46, 380 / (Math.max(text.length, 1) * 0.82)));
+}
+
+export function IdCard({ variant, name, code, photo, gymName }: Props) {
     const theme = THEMES[variant];
+    const cardTitle = clip((gymName?.trim() || 'GYM').toUpperCase(), 18);
     const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
     const ref = useRef<SVGSVGElement>(null);
     const [qr, setQr] = useState('');
@@ -123,7 +129,7 @@ export function IdCard({ variant, name, code, photo }: Props) {
                     <polygon points="540,118 540,148 394,360 356,360" fill={fill('ribbon')} />
                     <rect width="540" height="360" fill={fill('glow')} />
 
-                    <text x="32" y="66" fill="#ffffff" fontSize="46" fontWeight="900">GYM</text>
+                    <text x="32" y="66" fill="#ffffff" fontSize={titleSize(cardTitle)} fontWeight="900">{cardTitle}</text>
                     <text x="32" y="102" fill={theme.titleColor} fontSize="36" fontWeight="900">{theme.title}</text>
 
                     <rect x="32" y="140" width="118" height="118" fill={fill('silver')} />

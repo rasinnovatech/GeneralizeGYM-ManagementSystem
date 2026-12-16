@@ -46,17 +46,17 @@ export default function AdminCheckInPage() {
         <div className="space-y-6 max-w-3xl">
             <PageHeader title="Check-in" subtitle="Type or scan the Member ID (or mobile number)" badge={`${visits.length} today`} badgeColor="green" />
 
-            <form onSubmit={submit} className="flex gap-3">
+            <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
                 <input
                     ref={inputRef}
                     value={code}
                     onChange={e => setCode(e.target.value)}
-                    placeholder="GYM-0001"
+                    placeholder="Member ID or mobile number"
                     autoComplete="off"
-                    className="flex-1 rounded-xl border border-zinc-700 bg-zinc-800/80 px-4 py-4 text-xl font-mono text-white placeholder-zinc-600 focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600"
+                    className="min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-800/80 px-4 py-4 text-lg sm:text-xl font-mono text-white placeholder-zinc-600 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
                     aria-label="Member ID"
                 />
-                <LoadingButton type="submit" icon={ScanLine} loading={busy} size="lg">Check in</LoadingButton>
+                <LoadingButton type="submit" icon={ScanLine} loading={busy} size="lg" className="w-full sm:w-auto">Check in</LoadingButton>
             </form>
 
             <LoadingButton variant="secondary" icon={Camera} onClick={() => setScanning(s => !s)}>

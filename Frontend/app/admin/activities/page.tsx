@@ -84,7 +84,7 @@ export default function AdminActivitiesPage() {
                             onClick={() => setTypeFilter(t)}
                             className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all ${
                                 typeFilter === t
-                                    ? 'bg-red-600 text-white border border-red-500'
+                                    ? 'bg-blue-600 text-white border border-blue-500'
                                     : 'bg-zinc-900/50 border border-zinc-800 text-zinc-400 hover:bg-zinc-800/50 hover:text-white'
                             }`}
                         >

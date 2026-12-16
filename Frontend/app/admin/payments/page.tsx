@@ -51,7 +51,7 @@ export default function AdminPaymentsPage() {
                                     <td className="px-3 py-3"><Badge className="capitalize">{p.method}</Badge></td>
                                     <td className="px-3 py-3 tabular-nums text-white">{formatPKR(p.amount)}</td>
                                     <td className="px-3 py-3 text-right">
-                                        <Link href={`/admin/payments/${p.id}/receipt`} className="inline-flex items-center gap-1 text-xs text-red-400 hover:underline"><Printer size={14} /> Receipt</Link>
+                                        <Link href={`/admin/payments/${p.id}/receipt`} className="inline-flex items-center gap-1 text-xs text-blue-400 hover:underline"><Printer size={14} /> Receipt</Link>
                                     </td>
                                 </tr>
                             ))}
