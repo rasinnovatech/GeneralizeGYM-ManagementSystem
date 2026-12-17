@@ -63,7 +63,7 @@ export function GlobalLoadingOverlay() {
         <div className="flex flex-col items-center gap-3">
           {showSplashArt ? (
             <img
-              src="/icons/member.png"
+              src="/logo.png"
               alt=""
               className="w-40 h-40 object-contain"
               style={{ animation: "gymsphereFlash 0.65s ease-in-out infinite" }}

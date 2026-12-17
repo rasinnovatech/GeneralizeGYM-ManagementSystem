@@ -17,8 +17,8 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "en",
     dir: "ltr",
     prefer_related_applications: false,
-    background_color: "#1e1e1e",
-    theme_color: "#1e1e1e",
+    background_color: "#0a1226",
+    theme_color: "#0a1226",
     icons: [
       {
         src: "/icons/pwa-192.png",

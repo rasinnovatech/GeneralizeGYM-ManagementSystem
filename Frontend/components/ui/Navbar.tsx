@@ -139,16 +139,20 @@ export function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-6 h-24 flex items-center justify-between">
         {isStandalone === true ? (
-          <div className="flex items-center group relative shrink-0 select-none">
-            <div className="relative h-12 md:h-16 w-auto opacity-90">
-              <Image src="/icons/member.png" alt="Gym logo" width={240} height={80} className="h-12 md:h-16 w-auto object-contain" priority />
-            </div>
+          <div className="flex items-center group relative shrink-0 select-none opacity-90">
+              <Image src="/logo.png" alt="Gym Management System" width={64} height={64} className="h-11 md:h-14 w-auto object-contain" priority />
+              <span className="ml-3 hidden lg:block leading-tight">
+                <span className="block text-sm font-bold tracking-wide text-white">Gym Management System</span>
+                <span className="block text-xs text-zinc-400">Fitness optimization platform</span>
+              </span>
           </div>
         ) : (
-          <Link href="/" className="flex items-center group relative shrink-0">
-            <div className="relative h-12 md:h-16 w-auto group-hover:scale-105 transition-all duration-300">
-              <Image src="/icons/member.png" alt="Gym logo" width={240} height={80} className="h-12 md:h-16 w-auto object-contain" priority />
-            </div>
+          <Link href="/" className="flex items-center group relative shrink-0" aria-label="Gym Management System, home">
+              <Image src="/logo.png" alt="Gym Management System" width={64} height={64} className="h-11 md:h-14 w-auto object-contain" priority />
+              <span className="ml-3 hidden lg:block leading-tight">
+                <span className="block text-sm font-bold tracking-wide text-white">Gym Management System</span>
+                <span className="block text-xs text-zinc-400">Fitness optimization platform</span>
+              </span>
           </Link>
         )}
 
