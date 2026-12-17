@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, isValidElement, useId } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { LucideIcon, X } from "lucide-react";
 
@@ -167,7 +168,7 @@ export function PageHeader({ title, subtitle, actions, action, badge, badgeColor
                 {subtitle && <p className="text-zinc-400 mt-1 text-sm sm:text-base">{subtitle}</p>}
             </div>
             {actionContent && (
-                <div className="flex items-center gap-3 min-w-0 sm:shrink-0">
+                <div className="flex flex-wrap items-center gap-3 min-w-0 sm:shrink-0">
                     {actionContent}
                 </div>
             )}
@@ -286,8 +287,10 @@ const sizeMap: Record<string, string> = {
 
 export function Modal({ isOpen, open, onClose, title, description, children, size = "md", showCloseButton = true }: ModalProps) {
     if (!(isOpen ?? open)) return null;
+    // Drawn on <body>: inside a page layout that has its own stacking layer, the top bar would cover the window's top edge.
+    if (typeof document === "undefined") return null;
 
-    return (
+    return createPortal(
         <div className="fixed inset-0 z-[130] flex items-center justify-center p-4">
             {/* Overlay */}
             <div
@@ -323,7 +326,8 @@ export function Modal({ isOpen, open, onClose, title, description, children, siz
                 </div>
                 <div className="p-6 max-h-[70vh] overflow-y-auto">{children}</div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 

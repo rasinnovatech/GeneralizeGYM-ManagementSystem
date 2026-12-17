@@ -8,7 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FILES = ['src/services/gym.service.ts', 'src/services/photo.service.ts'];
+const FILES = ['src/services/gym.service.ts', 'src/services/photo.service.ts', 'src/services/member-import.service.ts'];
 const TABLES = ['members', 'trainers', 'fee_payments', 'gym_attendance', 'reminder_logs', 'expenses', 'users'];
 const RISKY = new RegExp(`\\b(FROM|JOIN|UPDATE|DELETE\\s+FROM)\\s+(${TABLES.join('|')})\\b`, 'i');
 

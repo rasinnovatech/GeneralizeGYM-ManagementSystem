@@ -1,10 +1,12 @@
-import { Router, type Response } from 'express';
+import { Router, type RequestHandler, type Response } from 'express';
+import multer from 'multer';
 import { authenticate, authorize, type AuthRequest } from '../middleware/auth.js';
 import { asyncHandler, validate } from '../middleware/error.js';
 import { errors } from '../utils/errors.js';
 import * as response from '../utils/response.js';
 import * as gym from '../services/gym.service.js';
 import * as photos from '../services/photo.service.js';
+import * as memberFile from '../services/member-import.service.js';
 import {
   createMemberSchema,
   updateMemberSchema,
@@ -57,6 +59,35 @@ router.get('/members', staff, asyncHandler(async (req: AuthRequest, res) => {
 }));
 router.post('/members', staff, validate(createMemberSchema), asyncHandler(async (req: AuthRequest, res) =>
   ok(res, await gym.createMember(req.body, actorOf(req)), 'Member admitted', 201)));
+// Excel import/export. These sit before '/members/:id' so "export" and "import" are not read as an id.
+const sheetUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
+const takeSheet: RequestHandler = (req, res, next) => {
+  sheetUpload.single('file')(req, res, (err: unknown) => {
+    if (!err) return next();
+    const code = (err as { code?: string }).code;
+    next(code === 'LIMIT_FILE_SIZE' ? errors.badRequest('The file is too big. Keep it under 2 MB.') : err);
+  });
+};
+const sendSheet = (res: Response, filename: string, buffer: Buffer) => {
+  res.setHeader('Content-Type', memberFile.XLSX_MIME);
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(buffer);
+};
+router.get('/members/export', staff, asyncHandler(async (req: AuthRequest, res) => {
+  const { buffer, filename } = await memberFile.exportMembersXlsx(actorOf(req));
+  sendSheet(res, filename, buffer);
+}));
+router.get('/members/import/template', staff, asyncHandler(async (_req: AuthRequest, res) =>
+  sendSheet(res, 'members-template.xlsx', await memberFile.buildImportTemplate())));
+// ?commit=1 saves the members. Without it the file is only checked, and nothing is saved.
+router.post('/members/import', authorize('admin'), takeSheet, asyncHandler(async (req: AuthRequest, res) => {
+  const file = req.file;
+  if (!file) throw errors.badRequest('Choose an .xlsx file to upload');
+  if (!/\.xlsx$/i.test(file.originalname)) throw errors.badRequest('Only .xlsx files are supported');
+  const commit = req.query.commit === '1';
+  ok(res, await memberFile.importMembers(actorOf(req), file.buffer, commit), commit ? 'Members imported' : undefined);
+}));
 router.get('/members/:id', staff, asyncHandler(async (req: AuthRequest, res) => ok(res, await gym.getMember(gymOf(req), idParam(req)))));
 router.patch('/members/:id', authorize('admin'), validate(updateMemberSchema), asyncHandler(async (req: AuthRequest, res) =>
   ok(res, await gym.updateMember(idParam(req), req.body, actorOf(req)), 'Member updated')));

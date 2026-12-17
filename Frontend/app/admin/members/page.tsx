@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { UserPlus, Users, Download, Pencil } from 'lucide-react';
+import { UserPlus, Users, Download, Upload, Pencil } from 'lucide-react';
 import {
     PageHeader, Card, SearchInput, Badge, LoadingButton, Modal, Input, Select, EmptyState, ErrorAlert, Textarea,
 } from '@/components/ui/SharedComponents';
@@ -12,7 +12,8 @@ import {
     gymAPI, getErrorMessage, type GymMember, type GymTrainer, type PaymentMethod,
 } from '@/lib/api';
 import { PhotoPicker } from '@/components/id-card/PhotoPicker';
-import { formatPKR, formatDate, formatPhone, todayYmd, feeStatusLabel, feeStatusVariant, downloadCsv } from '@/lib/format';
+import { formatPKR, formatDate, formatPhone, todayYmd, feeStatusLabel, feeStatusVariant, downloadBlob } from '@/lib/format';
+import { ImportMembersModal } from '@/components/members/ImportMembersModal';
 
 const FILTERS = [
     { value: '', label: 'All members' },
@@ -41,6 +42,8 @@ export default function AdminMembersPage() {
     const [open, setOpen] = useState(false);
     const [saving, setSaving] = useState(false);
     const [form, setForm] = useState(emptyForm());
+    const [importOpen, setImportOpen] = useState(false);
+    const [exporting, setExporting] = useState(false);
 
     const load = useCallback(() => {
         setError('');
@@ -50,6 +53,13 @@ export default function AdminMembersPage() {
 
     useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
     useEffect(() => { gymAPI.trainers().then(setTrainers).catch(() => undefined); }, []);
+
+    const exportExcel = async () => {
+        setExporting(true);
+        try { downloadBlob(`members-${todayYmd()}.xlsx`, await gymAPI.exportMembers()); }
+        catch (err) { toast.error('Could not export members', getErrorMessage(err)); }
+        finally { setExporting(false); }
+    };
 
     const set = (k: keyof ReturnType<typeof emptyForm>, v: string | boolean) => setForm(f => ({ ...f, [k]: v }));
 
@@ -92,9 +102,8 @@ export default function AdminMembersPage() {
                 subtitle="Admission records and fee status"
                 actions={
                     <>
-                        <LoadingButton variant="secondary" icon={Download} disabled={!members?.length} onClick={() => members && downloadCsv('members.csv',
-                            ['ID', 'Name', 'Father name', 'Mobile', 'CNIC', 'Address', 'Joined', 'Trainer', 'Monthly fee', 'Next due', 'Status'],
-                            members.map(m => [m.memberCode, m.fullName, m.fatherName, m.phone, m.cnic, m.address, m.joinDate, m.trainerName, m.monthlyFee, m.nextDueDate, feeStatusLabel(m.feeStatus, m.daysToDue)]))}>
+                        <LoadingButton variant="secondary" icon={Upload} onClick={() => setImportOpen(true)}>Import</LoadingButton>
+                        <LoadingButton variant="secondary" icon={Download} loading={exporting} disabled={!members?.length} onClick={exportExcel}>
                             Export
                         </LoadingButton>
                         <LoadingButton icon={UserPlus} onClick={() => setOpen(true)}>New admission</LoadingButton>
@@ -179,6 +188,8 @@ export default function AdminMembersPage() {
                 </Card>
                 </>
             )}
+
+            <ImportMembersModal isOpen={importOpen} onClose={() => setImportOpen(false)} onImported={load} />
 
             <Modal isOpen={open} onClose={() => setOpen(false)} title="New admission" description="Fill the member's register details" size="lg">
                 <form onSubmit={submit} className="space-y-4">

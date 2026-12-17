@@ -837,11 +837,35 @@ export interface CreateMemberPayload {
 type Envelope<T> = { data: { data: T } };
 const unwrap = <T,>(r: Envelope<T>): T => r.data.data;
 
+export type MemberImportResult = {
+  committed: boolean;
+  totalRows: number;
+  ready: number;
+  skipped: number;
+  imported: number;
+  problems: { row: number; name: string; reason: string }[];
+  problemsTruncated: boolean;
+  sample: { row: number; name: string; phone: string; monthlyFee: number; nextDueDate: string }[];
+};
+
 export const gymAPI = {
   dashboard: () => apiClient.get('/gym/dashboard').then(r => unwrap<GymDashboard>(r)),
   members: (params?: { search?: string; feeStatus?: string }) =>
     apiClient.get('/gym/members', { params }).then(r => unwrap<GymMember[]>(r)),
   member: (id: string) => apiClient.get(`/gym/members/${id}`).then(r => unwrap<GymMemberDetail>(r)),
+  /** Every member of the gym as an .xlsx file. */
+  exportMembers: () => apiClient.get('/gym/members/export', { responseType: 'blob', timeout: 60_000 }).then(r => r.data as Blob),
+  importTemplate: () => apiClient.get('/gym/members/import/template', { responseType: 'blob' }).then(r => r.data as Blob),
+  /** `commit: false` only checks the file and saves nothing; `true` saves the good rows. */
+  importMembers: (file: File, commit: boolean) => {
+    const form = new FormData();
+    form.append('file', file);
+    return apiClient.post('/gym/members/import', form, {
+      params: commit ? { commit: 1 } : undefined,
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 90_000,
+    }).then(r => unwrap<MemberImportResult>(r));
+  },
   createMember: (data: CreateMemberPayload) => apiClient.post('/gym/members', data).then(r => unwrap<GymMemberDetail>(r)),
   updateMember: (id: string, data: Record<string, unknown>) =>
     apiClient.patch(`/gym/members/${id}`, data).then(r => unwrap<GymMemberDetail>(r)),

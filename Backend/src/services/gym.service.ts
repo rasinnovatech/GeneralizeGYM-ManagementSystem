@@ -22,7 +22,7 @@ type Row = Record<string, unknown>;
 /** Who is acting, and in which gym. The gym always comes from the signed-in user, never from the request. */
 export type Actor = { id: string; label: string; gymId: string };
 
-async function query(q: SQL): Promise<Row[]> {
+export async function query(q: SQL): Promise<Row[]> {
   const result = (await db.execute(q)) as unknown as [Row[] | unknown, unknown];
   const first = result[0];
   return Array.isArray(first) ? (first as Row[]) : [];
@@ -36,7 +36,7 @@ async function getGymName(gymId: string): Promise<string> {
 }
 
 /** Member and trainer codes are unique across all gyms, so other gyms prefix them with their gym code. */
-async function codePrefix(gymId: string): Promise<{ member: string; trainer: string }> {
+export async function codePrefix(gymId: string): Promise<{ member: string; trainer: string }> {
   if (gymId === DEFAULT_GYM_ID) return { member: 'GYM', trainer: 'TRN' };
   const [row] = await query(sql`SELECT code FROM gyms WHERE id = ${gymId} LIMIT 1`);
   const code = String(row?.code ?? '');
