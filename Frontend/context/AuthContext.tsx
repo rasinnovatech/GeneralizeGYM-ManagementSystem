@@ -29,6 +29,8 @@ export interface User {
   emailVerified?: boolean;
   /** For members: must complete onboarding before dashboard access */
   isOnboarded?: boolean;
+  /** Gym admin still on the temporary password: the app asks for a new one first. */
+  mustChangePassword?: boolean;
 }
 
 interface AuthContextType {
@@ -104,6 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           phone: d.phone,
           emailVerified: d.emailVerified,
           isOnboarded: d.profile?.isOnboarded,
+          mustChangePassword: d.mustChangePassword === true,
         };
         setUser(freshUser);
         setIsAuthenticated(true);

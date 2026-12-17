@@ -2,6 +2,7 @@
 
 import { Sidebar } from "@/components/ui/Sidebar";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import ForcePasswordChange from "@/components/auth/ForcePasswordChange";
 import { MobileBottomNav } from "@/components/ui/MobileBottomNav";
 import { useIsStandalonePwa } from "@/lib/pwa/useIsStandalonePwa";
 
@@ -18,6 +19,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </div>
                 </main>
                 {showMobileNav && <MobileBottomNav />}
+                <ForcePasswordChange />
             </div>
         </ProtectedRoute>
     );

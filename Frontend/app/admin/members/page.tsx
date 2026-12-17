@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { UserPlus, Users, Download } from 'lucide-react';
+import { UserPlus, Users, Download, Pencil } from 'lucide-react';
 import {
     PageHeader, Card, SearchInput, Badge, LoadingButton, Modal, Input, Select, EmptyState, ErrorAlert, Textarea,
 } from '@/components/ui/SharedComponents';
@@ -117,8 +117,8 @@ export default function AdminMembersPage() {
                 <ul className="space-y-3 md:hidden" aria-label="Members">
                     {members.map(m => (
                         <li key={m.id}>
-                            <Link href={`/admin/members/${m.id}`} className="block">
-                                <Card padding="sm" className="space-y-2">
+                            <Card padding="sm" className="space-y-2">
+                                <Link href={`/admin/members/${m.id}`} className="block space-y-2">
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
                                             <div className="font-semibold text-white truncate">{m.fullName}</div>
@@ -134,8 +134,12 @@ export default function AdminMembersPage() {
                                         <span>Next due <span className="tabular-nums text-zinc-200">{formatDate(m.nextDueDate)}</span></span>
                                         <span>{m.trainerName ?? 'No trainer'}</span>
                                     </div>
-                                </Card>
-                            </Link>
+                                </Link>
+                                <Link href={`/admin/members/${m.id}?edit=1`} aria-label={`Edit ${m.fullName}`}
+                                    className="flex items-center justify-center gap-2 min-h-10 rounded-xl border border-zinc-700 bg-zinc-800 text-sm font-medium text-zinc-100 hover:bg-zinc-700">
+                                    <Pencil size={14} /> Edit details
+                                </Link>
+                            </Card>
                         </li>
                     ))}
                 </ul>
@@ -143,7 +147,7 @@ export default function AdminMembersPage() {
                     <table className="w-full text-sm min-w-[820px]">
                         <thead className="text-left text-zinc-400 border-b border-zinc-700">
                             <tr>
-                                {['ID', 'Member', 'Phone', 'Joined', 'Trainer', 'Fee', 'Next due', 'Status'].map(h => (
+                                {['ID', 'Member', 'Phone', 'Joined', 'Trainer', 'Fee', 'Next due', 'Status', ''].map(h => (
                                     <th key={h} className="px-3 py-3 font-medium">{h}</th>
                                 ))}
                             </tr>
@@ -162,6 +166,12 @@ export default function AdminMembersPage() {
                                     <td className="px-3 py-3 tabular-nums text-zinc-300">{formatPKR(m.monthlyFee)}</td>
                                     <td className="px-3 py-3 tabular-nums text-zinc-300">{formatDate(m.nextDueDate)}</td>
                                     <td className="px-3 py-3"><Badge variant={feeStatusVariant(m.feeStatus)}>{feeStatusLabel(m.feeStatus, m.daysToDue)}</Badge></td>
+                                    <td className="px-3 py-3 text-right">
+                                        <Link href={`/admin/members/${m.id}?edit=1`} aria-label={`Edit ${m.fullName}`}
+                                            className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-xl border border-zinc-700 bg-zinc-800 text-xs font-medium text-zinc-100 hover:bg-zinc-700">
+                                            <Pencil size={14} /> Edit
+                                        </Link>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>

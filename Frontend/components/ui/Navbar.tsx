@@ -125,6 +125,7 @@ export function Navbar() {
     { name: "Home", href: "/#home" },
     { name: "Features", href: "/#features" },
     { name: "How it works", href: "/#how-it-works" },
+    { name: "Pricing", href: "/#pricing" },
   ];
 
   return (

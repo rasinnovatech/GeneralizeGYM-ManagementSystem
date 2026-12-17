@@ -102,6 +102,7 @@ function LoginForm() {
                 coverKey: responseUser.coverKey ?? null,
                 emailVerified: responseUser.emailVerified,
                 isOnboarded: responseUser.isOnboarded,
+                mustChangePassword: responseUser.mustChangePassword === true,
             });
         } catch (err: unknown) {
             console.error('Login failed:', err);

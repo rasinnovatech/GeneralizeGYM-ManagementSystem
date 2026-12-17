@@ -112,13 +112,14 @@ export type PlatformGym = {
 };
 
 export type NewGymInput = {
-  gym: { name: string; phone?: string; email?: string; city?: string; address?: string; paidUntil?: string };
+  gym: { name: string; phone?: string; email?: string; city?: string; address?: string; paidUntil?: string; plan?: 'trial' | '3_months' | '6_months' };
   admin: { fullName: string; email: string; phone?: string; nicNumber?: string };
 };
 
 export type NewGymResult = {
   gym: { id: string; code: string; name: string };
   admin: { id: string; email: string; fullName: string };
+  paidUntil: string;
   credentials: { temporaryPassword: string; accessKey: string; keyUsableUntil: string };
 };
 

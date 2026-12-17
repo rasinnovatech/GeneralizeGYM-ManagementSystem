@@ -32,7 +32,8 @@ export const updateMemberSchema = z.object({
   phone: phone.optional(),
   cnic: cnic.optional().or(z.literal('')),
   address: optionalText(255),
-  email: z.string().trim().email().optional().or(z.literal('')).transform(v => v || undefined),
+  // An empty string is kept on purpose: it means "remove the email".
+  email: z.string().trim().email().optional().or(z.literal('')),
   monthlyFee: z.coerce.number().min(0).max(10_000_000).optional(),
   trainerId: z.string().uuid().nullable().optional().or(z.literal('')).transform(v => v || null),
   status: z.enum(['active', 'inactive', 'suspended']).optional(),

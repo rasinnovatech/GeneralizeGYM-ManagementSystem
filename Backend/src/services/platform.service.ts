@@ -18,15 +18,43 @@ import { normalizePhone } from '../utils/pk.js';
 import { blockGym, blockKey, unblockGym } from '../utils/tenant-block.js';
 import { deleteAllUserTokens } from '../utils/redis.js';
 import { appendAudit } from './audit.service.js';
+import { addMonthsYmd, todayYmd } from './gym.service.js';
 import type { CreateGymInput, UpdateGymInput } from '../validators/platform.validator.js';
 
 export { DEFAULT_GYM_ID };
 /** An issued key that is never used stops working after this long. */
 export const KEY_UNUSED_DAYS = 7;
-/** Once used, a key's session lasts at most this long. */
-export const KEY_SESSION_DAYS = 30;
+/** Free trial length. Also how long a key lasts when its gym has no paid-until date. */
+export const TRIAL_DAYS = 15;
+
+export type GymPlan = 'trial' | '3_months' | '6_months';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Last paid day for a plan that starts on `startYmd` (default today, Pakistan time). A trial counts today as day 1. */
+export function planEndYmd(plan: GymPlan, startYmd: string = todayYmd()): string {
+  if (plan === '3_months') return addMonthsYmd(startYmd, 3);
+  if (plan === '6_months') return addMonthsYmd(startYmd, 6);
+  return new Date(new Date(`${startYmd}T00:00:00Z`).getTime() + (TRIAL_DAYS - 1) * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** A key lives until the end of the gym's paid day, or TRIAL_DAYS after it started when no date is set. */
+async function keyEndFor(gymId: string, startedAt: Date): Promise<Date> {
+  const [gym] = await db.select({ paidUntil: gyms.paidUntil }).from(gyms).where(eq(gyms.id, gymId)).limit(1);
+  if (gym?.paidUntil) return new Date(new Date(gym.paidUntil).getTime() + DAY_MS);
+  return new Date(startedAt.getTime() + TRIAL_DAYS * DAY_MS);
+}
+
+/** Renewing or changing the plan moves the end of every key already in use. */
+async function refreshKeyEnds(gymId: string): Promise<void> {
+  const live = await db.select({ id: adminAccessKeys.id, activatedAt: adminAccessKeys.activatedAt })
+    .from(adminAccessKeys)
+    .where(and(eq(adminAccessKeys.gymId, gymId), eq(adminAccessKeys.status, 'active')));
+  await Promise.all(live.map(async (k) => {
+    const end = await keyEndFor(gymId, k.activatedAt ? new Date(k.activatedAt) : new Date());
+    await db.update(adminAccessKeys).set({ sessionExpiresAt: end }).where(eq(adminAccessKeys.id, k.id));
+  }));
+}
 const keyAlphabet = customAlphabet('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 20);
 const codeAlphabet = customAlphabet('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 6);
 const passwordAlphabet = customAlphabet('abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', 12);
@@ -81,14 +109,21 @@ async function endActiveKeys(adminUserId: string, status: 'expired' | 'revoked')
   await Promise.all(active.map((k) => blockKey(k.id)));
 }
 
-/** Called when an admin signs out: the session is over, so the key is over too. */
+/**
+ * Called when an admin signs out. Until the admin has replaced the temporary password the key
+ * ends here. After that it stays valid for the rest of the plan, so the admin can sign back in.
+ */
 export async function expireKeysOnLogout(adminUserId: string): Promise<void> {
-  await endActiveKeys(adminUserId, 'expired');
+  const [admin] = await db.select({ role: users.role, mustChange: users.mustChangePassword })
+    .from(users).where(eq(users.id, adminUserId)).limit(1);
+  if (!admin || admin.role !== 'admin') return;
+  if (admin.mustChange) await endActiveKeys(adminUserId, 'expired');
 }
 
 /**
- * Admin login gate. A key works exactly once: it moves from issued to active, and that
- * active session may last until `sessionExpiresAt`. Returns the key id to bind the session to.
+ * Admin login gate. A new key works once to start; it then stays active until its end
+ * (the gym's paid-until date, or 15 days without one) and can be used to sign in again,
+ * unless the admin signed out before setting their own password. Returns the key id to bind the session to.
  */
 export async function consumeAdminKey(adminUserId: string, gymId: string, rawKey: string | undefined): Promise<string> {
   if (!rawKey || normalizeKey(rawKey).length === 0) {
@@ -99,16 +134,28 @@ export async function consumeAdminKey(adminUserId: string, gymId: string, rawKey
     .limit(1);
   const invalid = () => errors.unauthorized('Invalid or expired access key. Contact support for a new one.');
   if (!key) throw invalid();
+  const now = new Date();
+
+  if (key.status === 'active') {
+    // A key kept after sign-out: good until its end date.
+    if (!key.sessionExpiresAt || new Date(key.sessionExpiresAt) <= now) {
+      await db.update(adminAccessKeys).set({ status: 'expired', endedAt: now }).where(eq(adminAccessKeys.id, key.id));
+      throw invalid();
+    }
+    // Single-session rule: a new login ends this admin's earlier sessions.
+    await deleteAllUserTokens(adminUserId).catch(() => {});
+    return key.id;
+  }
+
   if (key.status !== 'issued') throw invalid();
-  if (new Date(key.useBy) <= new Date()) {
-    await db.update(adminAccessKeys).set({ status: 'expired', endedAt: new Date() }).where(eq(adminAccessKeys.id, key.id));
+  if (new Date(key.useBy) <= now) {
+    await db.update(adminAccessKeys).set({ status: 'expired', endedAt: now }).where(eq(adminAccessKeys.id, key.id));
     throw invalid();
   }
 
   // Single-session rule: earlier sessions for this admin end when a new one starts.
-  const now = new Date();
   const [res] = await db.update(adminAccessKeys)
-    .set({ status: 'active', activatedAt: now, sessionExpiresAt: new Date(now.getTime() + KEY_SESSION_DAYS * DAY_MS) })
+    .set({ status: 'active', activatedAt: now, sessionExpiresAt: await keyEndFor(gymId, now) })
     .where(and(eq(adminAccessKeys.id, key.id), eq(adminAccessKeys.status, 'issued')));
   if ((res as { affectedRows?: number }).affectedRows !== 1) throw invalid();
 
@@ -200,8 +247,12 @@ async function uniqueGymCode(): Promise<string> {
 
 export async function createGym(input: CreateGymInput, actor: PlatformUser) {
   const email = input.admin.email.toLowerCase().trim();
-  const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+  // Members may share an email across gyms, but two gym admins may not.
+  const [taken] = await db.select({ id: users.id }).from(users)
+    .where(and(eq(users.email, email), eq(users.role, 'admin'))).limit(1);
   if (taken) throw errors.conflict('That admin email is already in use');
+  // No date given means the free trial. A chosen plan counts from today; an exact date wins over both.
+  const paidUntil = input.gym.paidUntil ?? planEndYmd(input.gym.plan ?? 'trial');
 
   const gymId = ids.uuid();
   const adminId = ids.uuid();
@@ -219,7 +270,7 @@ export async function createGym(input: CreateGymInput, actor: PlatformUser) {
       email: input.gym.email ?? null,
       city: input.gym.city ?? null,
       address: input.gym.address ?? null,
-      paidUntil: toDate(input.gym.paidUntil),
+      paidUntil: toDate(paidUntil),
     });
     const lifecycleId = await insertLifecycleRow(tx);
     await tx.insert(users).values({
@@ -234,6 +285,7 @@ export async function createGym(input: CreateGymInput, actor: PlatformUser) {
       role: 'admin',
       isActive: true,
       emailVerified: true,
+      mustChangePassword: true,
     });
   });
 
@@ -245,6 +297,7 @@ export async function createGym(input: CreateGymInput, actor: PlatformUser) {
   return {
     gym: { id: gymId, code, name: input.gym.name },
     admin: { id: adminId, email, fullName: input.admin.fullName },
+    paidUntil,
     credentials: { temporaryPassword: tempPassword, accessKey: plainKey, keyUsableUntil: useBy },
   };
 }
@@ -300,6 +353,8 @@ export async function updateGym(gymId: string, input: UpdateGymInput, actor: Pla
     ...(input.address !== undefined && { address: input.address }),
     ...(input.paidUntil !== undefined && { paidUntil: toDate(input.paidUntil) }),
   }).where(eq(gyms.id, gymId));
+  // A renewal (or a plan change) moves the end of any key already in use.
+  if (input.paidUntil !== undefined) await refreshKeyEnds(gymId);
   await appendAudit({
     actorLabel: `platform:${actor.email}`, action: 'gym.update', category: 'system',
     gymId, entityType: 'gym', entityId: gymId, detail: Object.keys(input).join(','),

@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useCallback, useEffect, useState } from 'react';
+import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, MessageCircle, Wallet, Pencil, KeyRound, Printer } from 'lucide-react';
@@ -68,6 +68,18 @@ export default function MemberDetailPage({ params }: { params: Promise<{ id: str
         });
         setEditOpen(true);
     };
+
+    // Arriving from the Members list with ?edit=1 opens the edit form straight away, once.
+    const autoEditChecked = useRef(false);
+    useEffect(() => {
+        if (!member || autoEditChecked.current) return;
+        autoEditChecked.current = true;
+        if (new URLSearchParams(window.location.search).get('edit') === '1') {
+            openEdit();
+            window.history.replaceState(null, '', window.location.pathname);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [member]);
 
     const submitEdit = async (e: React.FormEvent) => {
         e.preventDefault();

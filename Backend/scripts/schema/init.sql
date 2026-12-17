@@ -89,9 +89,10 @@ CREATE TABLE IF NOT EXISTS `users` (
   `base_salary`      DECIMAL(10,2) DEFAULT NULL,
   `is_key_holder`    TINYINT(1)    NOT NULL DEFAULT 0,
   `gym_id`           VARCHAR(36)   NOT NULL DEFAULT 'default-gym',
+  `must_change_password` TINYINT(1) NOT NULL DEFAULT 0,
 
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_email`         (`email`),
+  UNIQUE KEY `uq_users_gym_email` (`gym_id`, `email`),
   UNIQUE KEY `uq_user_lifecycle` (`lifecycle_id`),
   UNIQUE KEY `uq_employee_code_users` (`employee_code`),
   INDEX `idx_role`              (`role`),

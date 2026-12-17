@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Copy, KeyRound, LogOut, Plus } from 'lucide-react';
-import { Badge, Card, ConfirmDialog, EmptyState, ErrorAlert, Input, LoadingButton, Modal, PageHeader } from '@/components/ui/SharedComponents';
+import { Badge, Card, ConfirmDialog, EmptyState, ErrorAlert, Input, LoadingButton, Modal, PageHeader, Select } from '@/components/ui/SharedComponents';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import {
@@ -15,9 +15,24 @@ type Reveal = { title: string; lines: { label: string; value: string }[]; note: 
 type Pending = { kind: 'deactivate' | 'reactivate' | 'delete' | 'key'; gym: PlatformGym };
 
 const EMPTY_FORM = {
-  gymName: '', city: '', gymPhone: '', gymEmail: '', paidUntil: '',
+  gymName: '', city: '', gymPhone: '', gymEmail: '', plan: 'trial', paidUntil: '',
   adminName: '', adminEmail: '', adminPhone: '',
 };
+
+const PLANS = [
+  { value: 'trial', label: 'Free trial (15 days)' },
+  { value: '3_months', label: '3 months' },
+  { value: '6_months', label: '6 months' },
+];
+
+/** `ymd` plus whole months, clamped to the end of shorter months (31 Jan + 1 month = 28/29 Feb). */
+function addMonthsYmd(ymd: string, months: number): string {
+  const [y, m, d] = ymd.split('-').map(Number) as [number, number, number];
+  const target = new Date(Date.UTC(y, m - 1 + months, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(d, lastDay));
+  return target.toISOString().slice(0, 10);
+}
 
 function dateLabel(v: string | null): string {
   if (!v) return '-';
@@ -49,7 +64,7 @@ function summarize(gyms: PlatformGym[]) {
 }
 
 function keyBadge(g: PlatformGym) {
-  if (g.keyState === 'in_session') return <Badge variant="success">Signed in until {dateLabel(g.sessionExpiresAt)}</Badge>;
+  if (g.keyState === 'in_session') return <Badge variant="success">Key valid until {dateLabel(g.sessionExpiresAt)}</Badge>;
   if (g.keyState === 'waiting_for_login') return <Badge variant="warning">Key issued, not used</Badge>;
   return <Badge>No key</Badge>;
 }
@@ -112,7 +127,7 @@ export default function SuperPortalPage() {
     platformAPI.me().then((r) => setWho(r.data.data.user.fullName)).catch(() => {});
   }, [load]);
 
-  const set = (k: keyof typeof EMPTY_FORM) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const set = (k: keyof typeof EMPTY_FORM) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const create = async (e: React.FormEvent) => {
@@ -122,12 +137,13 @@ export default function SuperPortalPage() {
     const payload: NewGymInput = {
       gym: {
         name: form.gymName, city: form.city, phone: form.gymPhone, email: form.gymEmail,
+        plan: form.plan as 'trial' | '3_months' | '6_months',
         ...(form.paidUntil && { paidUntil: form.paidUntil }),
       },
       admin: { fullName: form.adminName, email: form.adminEmail, phone: form.adminPhone },
     };
     try {
-      const { credentials, gym, admin } = (await platformAPI.createGym(payload)).data.data;
+      const { credentials, gym, admin, paidUntil } = (await platformAPI.createGym(payload)).data.data;
       setCreating(false);
       setForm(EMPTY_FORM);
       setReveal({
@@ -138,7 +154,7 @@ export default function SuperPortalPage() {
           { label: 'Temporary password', value: credentials.temporaryPassword },
           { label: 'Access key (one sign-in)', value: credentials.accessKey },
         ],
-        note: `Send these to the gym admin now. They are shown once. The key works until ${dateLabel(credentials.keyUsableUntil)} and ends when the admin signs out.`,
+        note: `Send these to the gym admin now. They are shown once. The key must be used by ${dateLabel(credentials.keyUsableUntil)}. The admin has to set a new password at first sign-in; after that the key works until the plan ends (${dateLabel(paidUntil)}).`,
       });
       await load();
     } catch (err) {
@@ -308,7 +324,8 @@ export default function SuperPortalPage() {
             <Input label="City" value={form.city} onChange={set('city')} name="city" />
             <Input label="Gym phone" value={form.gymPhone} onChange={set('gymPhone')} name="gymPhone" />
             <Input label="Gym email (optional)" type="email" value={form.gymEmail} onChange={set('gymEmail')} name="gymEmail" />
-            <Input label="Paid until (optional)" type="date" value={form.paidUntil} onChange={set('paidUntil')} name="paidUntil" />
+            <Select label="Plan" options={PLANS} value={form.plan} onChange={set('plan')} name="plan" />
+            <Input label="Exact end date (optional)" type="date" value={form.paidUntil} onChange={set('paidUntil')} name="paidUntil" />
           </div>
           <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 pt-2">Admin</p>
           <div className="grid sm:grid-cols-2 gap-4">
@@ -334,7 +351,22 @@ export default function SuperPortalPage() {
       <Modal isOpen={!!paidFor} onClose={() => setPaidFor(null)} title="Paid until" description={paidFor?.name} size="sm">
         <div className="space-y-4">
           <Input label="Subscription paid until" type="date" value={paidValue} onChange={(e) => setPaidValue(e.target.value)} />
-          <p className="text-xs text-zinc-500">After this date the gym is blocked. Leave empty for no limit.</p>
+          <div className="flex gap-2">
+            {[3, 6].map((n) => (
+              <LoadingButton key={n} size="sm" variant="secondary" type="button"
+                onClick={() => {
+                  const today = new Date().toISOString().slice(0, 10);
+                  const base = paidValue && paidValue > today ? paidValue : today;
+                  setPaidValue(addMonthsYmd(base, n));
+                }}>
+                +{n} months
+              </LoadingButton>
+            ))}
+          </div>
+          <p className="text-xs text-zinc-500">
+            After this date the gym is blocked and the admin&apos;s access key ends with it. A renewal moves the key too, so no new key is needed.
+            With no date, a key lasts 15 days from first sign-in.
+          </p>
           <div className="flex justify-end gap-3">
             <LoadingButton variant="secondary" onClick={() => setPaidFor(null)}>Cancel</LoadingButton>
             <LoadingButton loading={busy} onClick={savePaid}>Save</LoadingButton>

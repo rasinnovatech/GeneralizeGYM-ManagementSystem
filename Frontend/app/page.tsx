@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import {
-    ArrowRight, UserPlus, Wallet, UserCheck, Bell, IdCard, BarChart3, ShieldCheck, LayoutDashboard, Users, ScanLine,
+    ArrowRight, UserPlus, Wallet, UserCheck, Bell, IdCard, BarChart3, ShieldCheck, LayoutDashboard, Users, ScanLine, Check,
 } from 'lucide-react';
 import { useAuth, dashboardPathForRole } from '@/context/AuthContext';
+import { formatPKR } from '@/lib/format';
 
 // The 3D scene loads after the page, only here, and only in the browser.
 const GymScene = dynamic(() => import('@/components/three/GymScene'), { ssr: false });
@@ -26,6 +27,24 @@ const STEPS = [
     { n: '2', title: 'Collect', text: 'Fee is recorded and the next due date moves forward one month.' },
     { n: '3', title: 'Remind', text: 'Two days before the due date a WhatsApp reminder appears for one-tap sending.' },
     { n: '4', title: 'Track', text: 'Admin watches members, revenue and trainers live from the dashboard.' },
+];
+
+/** Where the Subscribe buttons lead (a wa.me link, mailto: or contact page). Set NEXT_PUBLIC_CONTACT_URL to show them. */
+const CONTACT_URL = process.env.NEXT_PUBLIC_CONTACT_URL?.trim() ?? '';
+
+const INCLUDED = [
+    'Member admission and records',
+    'Fee collection with receipts',
+    'WhatsApp fee reminders',
+    'Trainers and daily check-in',
+    'Digital member card',
+    'Revenue and expense dashboard',
+];
+
+const PLANS = [
+    { name: 'Free trial', price: 0, period: '15 days', note: 'Try every feature before you pay.', cta: 'Start free trial' },
+    { name: '3 months', price: 15_000, period: '3 months', perMonth: 5_000, note: 'One price for the whole term.', cta: 'Subscribe' },
+    { name: '6 months', price: 30_000, period: '6 months', perMonth: 5_000, note: 'One price for the whole term.', cta: 'Subscribe' },
 ];
 
 export default function HomePage() {
@@ -104,6 +123,45 @@ export default function HomePage() {
                         </li>
                     ))}
                 </ol>
+            </section>
+
+            <section id="pricing" className="relative z-10 mx-auto max-w-5xl px-6 pb-28 pt-10">
+                <h2 className="text-3xl font-bold text-center">Simple pricing</h2>
+                <p className="mx-auto mt-3 max-w-xl text-center text-zinc-300">Every plan includes every feature. Pick how long you want to run it.</p>
+                <div className="mt-12 grid gap-5 md:grid-cols-3">
+                    {PLANS.map(plan => (
+                        <div key={plan.name} className="glass tilt-3d flex flex-col rounded-2xl p-6">
+                            <h3 className="text-lg font-semibold">{plan.name}</h3>
+                            <p className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                                <span className="whitespace-nowrap text-3xl font-bold tabular-nums sm:text-4xl">{plan.price === 0 ? 'Free' : formatPKR(plan.price)}</span>
+                                <span className="basis-full text-sm text-zinc-400">for {plan.period}</span>
+                            </p>
+                            <p className="mt-1 min-h-5 text-sm text-zinc-400 tabular-nums">
+                                {plan.perMonth ? `${formatPKR(plan.perMonth)} per month` : 'No payment needed'}
+                            </p>
+                            <p className="mt-3 text-sm text-zinc-300">{plan.note}</p>
+                            <ul className="mt-5 space-y-2 text-sm text-zinc-300">
+                                {INCLUDED.map(item => (
+                                    <li key={item} className="flex items-start gap-2">
+                                        <Check size={16} className="mt-0.5 shrink-0 text-blue-400" aria-hidden="true" />
+                                        <span>{item}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                            {CONTACT_URL && (
+                                <a
+                                    href={CONTACT_URL}
+                                    className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500 transition-colors"
+                                >
+                                    {plan.cta} <ArrowRight size={16} />
+                                </a>
+                            )}
+                        </div>
+                    ))}
+                </div>
+                <p className="mt-8 text-center text-sm text-zinc-400">
+                    To start, contact our team. We set up your gym account and send your admin login.
+                </p>
             </section>
 
             <footer className="relative z-10 border-t border-white/10 py-8 text-center text-sm text-zinc-400">

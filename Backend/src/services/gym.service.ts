@@ -187,8 +187,8 @@ export async function createMember(input: CreateMemberInput, actor: Actor) {
     if (dupCnic) throw errors.conflict('A member with this CNIC already exists');
   }
   if (input.email) {
-    const [dupEmail] = await query(sql`SELECT id FROM users /* tenant-ok: email is unique across all gyms */ WHERE email = ${input.email.toLowerCase()} LIMIT 1`);
-    if (dupEmail) throw errors.conflict('This email is already in use');
+    const [dupEmail] = await query(sql`SELECT id FROM users WHERE email = ${input.email.toLowerCase()} AND gym_id = ${actor.gymId} LIMIT 1`);
+    if (dupEmail) throw errors.conflict('Another person at this gym already uses this email');
   }
   if (input.trainerId) await assertTrainer(actor.gymId, input.trainerId);
 
@@ -224,7 +224,7 @@ export async function createMember(input: CreateMemberInput, actor: Actor) {
       const text = `${e.message ?? ''} ${e.cause?.message ?? ''}`;
       const codeCollision = text.includes('uq_member_code') || text.includes('member_code');
       // The placeholder email (gym-0001@gym.local) is derived from the code, so it can collide too.
-      const placeholderEmailCollision = !input.email && text.includes('uq_email');
+      const placeholderEmailCollision = !input.email && text.includes('uq_users_gym_email');
       const dup = e.cause?.code === 'ER_DUP_ENTRY' && (codeCollision || placeholderEmailCollision);
       if (!dup || attempt >= 8) throw err;
       await new Promise((resolve) => setTimeout(resolve, 20 + Math.random() * 80));
@@ -250,7 +250,7 @@ export type UpdateMemberInput = Partial<Omit<CreateMemberInput, 'firstPayment' |
 export async function updateMember(memberId: string, input: UpdateMemberInput, actor: Actor) {
   const [existing] = await query(sql`
     SELECT member_status AS status, monthly_fee AS monthlyFee, DATE_FORMAT(next_due_date, '%Y-%m-%d') AS nextDueDate,
-           DATE_FORMAT(join_date, '%Y-%m-%d') AS joinDate
+           DATE_FORMAT(join_date, '%Y-%m-%d') AS joinDate, m.member_code AS memberCode
     FROM members m JOIN users u ON u.id = m.user_id
     WHERE m.user_id = ${memberId} AND u.gym_id = ${actor.gymId} LIMIT 1`);
   if (!existing) throw errors.notFound('Member');
@@ -263,6 +263,13 @@ export async function updateMember(memberId: string, input: UpdateMemberInput, a
     const [dup] = await query(sql`SELECT id FROM users WHERE nic_number = ${input.cnic} AND gym_id = ${actor.gymId} AND id <> ${memberId} LIMIT 1`);
     if (dup) throw errors.conflict('Another member already uses this CNIC');
   }
+  // An empty email clears it: the account falls back to the placeholder login address.
+  const newEmail = input.email === undefined ? undefined
+    : input.email.trim().toLowerCase() || `${String(existing.memberCode).toLowerCase()}@gym.local`;
+  if (newEmail) {
+    const [dup] = await query(sql`SELECT id FROM users WHERE email = ${newEmail} AND gym_id = ${actor.gymId} AND id <> ${memberId} LIMIT 1`);
+    if (dup) throw errors.conflict('Another person at this gym already uses this email');
+  }
   if (input.trainerId) await assertTrainer(actor.gymId, input.trainerId);
   if (input.joinDate && input.joinDate > todayYmd()) throw errors.badRequest('Joining date cannot be in the future');
 
@@ -270,7 +277,7 @@ export async function updateMember(memberId: string, input: UpdateMemberInput, a
   if (input.fullName !== undefined) userSets.push(sql`full_name = ${input.fullName.trim()}`);
   if (input.phone !== undefined) userSets.push(sql`phone = ${input.phone}`);
   if (input.cnic !== undefined) userSets.push(sql`nic_number = ${input.cnic || null}`);
-  if (input.email) userSets.push(sql`email = ${input.email.trim().toLowerCase()}`);
+  if (newEmail) userSets.push(sql`email = ${newEmail}`);
   if (userSets.length) await db.execute(sql`UPDATE users SET ${sql.join(userSets, sql`, `)} WHERE id = ${memberId} AND gym_id = ${actor.gymId}`);
 
   const memberSets: SQL[] = [];
@@ -493,8 +500,8 @@ export async function createTrainer(
   const [{ n } = { n: 1 }] = await query(sql`SELECT COUNT(*) + 1 AS n FROM trainers t JOIN users u ON u.id = t.user_id WHERE u.gym_id = ${actor.gymId}`);
   const code = `${(await codePrefix(actor.gymId)).trainer}-${String(Number(n)).padStart(3, '0')}`;
   const email = input.email?.trim().toLowerCase() || `${code.toLowerCase()}@gym.local`;
-  const [dupEmail] = await query(sql`SELECT id FROM users /* tenant-ok: email is unique across all gyms */ WHERE email = ${email} LIMIT 1`);
-  if (dupEmail) throw errors.conflict('This email is already in use');
+  const [dupEmail] = await query(sql`SELECT id FROM users WHERE email = ${email} AND gym_id = ${actor.gymId} LIMIT 1`);
+  if (dupEmail) throw errors.conflict('Another person at this gym already uses this email');
 
   const userId = ids.uuid();
   const userLc = await insertLifecycleRow();
@@ -532,8 +539,8 @@ export async function updateTrainer(
     if (dup) throw errors.conflict('Another user already uses this phone number');
   }
   if (input.email) {
-    const [dup] = await query(sql`SELECT id FROM users /* tenant-ok: email is unique across all gyms */ WHERE email = ${input.email} AND id <> ${trainerId} LIMIT 1`);
-    if (dup) throw errors.conflict('This email is already in use');
+    const [dup] = await query(sql`SELECT id FROM users WHERE email = ${input.email.toLowerCase()} AND gym_id = ${actor.gymId} AND id <> ${trainerId} LIMIT 1`);
+    if (dup) throw errors.conflict('Another person at this gym already uses this email');
   }
   if (input.hireDate && input.hireDate > todayYmd()) throw errors.badRequest('Joining date cannot be in the future');
   await db.transaction(async (tx) => {
@@ -544,7 +551,7 @@ export async function updateTrainer(
       UPDATE trainers /* tenant-ok: trainer checked in this gym above */ SET specialization = ${input.specialization ?? before.specialization},
              base_salary = ${input.salary ?? before.salary}, hire_date = ${input.hireDate ?? before.hireDate}
       WHERE user_id = ${trainerId}`);
-    if (input.email) await tx.execute(sql`UPDATE users SET email = ${input.email} WHERE id = ${trainerId} AND gym_id = ${actor.gymId}`);
+    if (input.email) await tx.execute(sql`UPDATE users SET email = ${input.email.toLowerCase()} WHERE id = ${trainerId} AND gym_id = ${actor.gymId}`);
   });
   const salaryChange = input.salary !== undefined && input.salary !== before.salary
     ? `salary: ${before.salary} -> ${input.salary}`

@@ -46,7 +46,7 @@ export const users = mysqlTable('users', {
   lifecycleId: varchar('lifecycle_id', { length: 36 }).notNull().unique().references(() => entityLifecycle.id),
 
   fullName: varchar('full_name', { length: 100 }).notNull(),
-  email: varchar('email', { length: 255 }).notNull().unique(),
+  email: varchar('email', { length: 255 }).notNull(),
   phone: varchar('phone', { length: 20 }),
   dob: date('dob'),
   gender: mysqlEnum('gender', ['male', 'female', 'other']),
@@ -74,10 +74,14 @@ export const users = mysqlTable('users', {
 
   /** Tenant. Existing data belongs to 'default-gym'. */
   gymId: varchar('gym_id', { length: 36 }).notNull().default('default-gym'),
+  /** New gym admins must replace the temporary password on first login. */
+  mustChangePassword: boolean('must_change_password').notNull().default(false),
 
   avatarKey: varchar('avatar_key', { length: 500 }),
   coverKey: varchar('cover_key', { length: 500 }),
 }, (t) => ({
+  /** One email may exist once per gym, not once per platform. */
+  gymEmailUq: uniqueIndex('uq_users_gym_email').on(t.gymId, t.email),
   roleIdx: index('idx_role').on(t.role),
   activeIdx: index('idx_active').on(t.isActive, t.role),
   gymIdx: index('idx_users_gym').on(t.gymId, t.role),
@@ -527,7 +531,7 @@ export const adminAccessKeys = mysqlTable('admin_access_keys', {
   /** An unused key stops working after this time. */
   useBy: timestamp('use_by').notNull(),
   activatedAt: timestamp('activated_at'),
-  /** Once used, the session may last until this time (30 days). */
+  /** Once used, the key works until this time: the gym's paid-until date, or 15 days when none is set. */
   sessionExpiresAt: timestamp('session_expires_at'),
   endedAt: timestamp('ended_at'),
 }, (t) => ({

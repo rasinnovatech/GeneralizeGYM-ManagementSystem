@@ -9,13 +9,14 @@ import { nanoid } from 'nanoid';
 import { db } from '../config/database.js';
 import { users, members, gyms } from '../db/schema.js';
 import { userLc } from '../db/lifecycleAliases.js';
-import { eq, and, isNull, isNotNull, gt, sql } from 'drizzle-orm';
+import { eq, and, isNull, isNotNull, gt, sql, type SQL } from 'drizzle-orm';
 import { env } from '../config/env.js';
 import { ids } from '../utils/id.js';
 import { insertLifecycleRow } from '../utils/lifecycle.js';
 import { hashPassword, verifyPassword, validatePassword } from '../utils/password.js';
 import { errors } from '../utils/errors.js';
 import { normalizePhone } from '../utils/pk.js';
+import { DEFAULT_GYM_ID } from '../utils/tenant.js';
 import { sendEmail, generateVerifyEmailHTML, generateResetPasswordHTML, generateIdVerificationHTML } from '../utils/email.js';
 import { setRefreshToken, getRefreshToken, consumeRefreshToken, deleteRefreshToken, deleteAllUserTokens } from '../utils/redis.js';
 import { uploadFile } from '../utils/oci-storage.js';
@@ -47,6 +48,8 @@ export interface AuthResult extends TokenPair {
     memberCode?: string | null;
     emailVerified?: boolean;
     isOnboarded?: boolean;
+    /** Admin signed in with the temporary password: the app asks for a new one first. */
+    mustChangePassword?: boolean;
   };
   verificationEmailSent?: boolean;
 }
@@ -74,66 +77,80 @@ async function generateTokens(payload: TokenPayload): Promise<TokenPair> {
   return { accessToken, refreshToken };
 }
 
-/** Resolve a login identifier (email, member ID or phone) to the account email. */
-async function resolveLoginEmail(identifier: string, gymCode?: string): Promise<string> {
-  if (identifier.includes('@')) return identifier.toLowerCase();
-  const [byCode] = await db
-    .select({ email: users.email })
-    .from(members)
-    .innerJoin(users, eq(users.id, members.userId))
-    .where(eq(members.memberCode, identifier.toUpperCase()))
-    .limit(1);
-  if (byCode) return byCode.email;
-  // The same phone number can exist in several gyms: then the gym code says which one.
+type Person = typeof users.$inferSelect;
+
+/** An email or phone number can exist in several gyms, so a login names a handful of possible people. */
+const MAX_LOGIN_CANDIDATES = 5;
+
+/** Everyone a login identifier (email, member ID or phone) could mean. */
+async function findLoginCandidates(identifier: string, gymCode?: string): Promise<Person[]> {
+  let gymFilter: SQL | undefined;
   const code = gymCode?.trim().toUpperCase();
-  const matches = await db
-    .select({ email: users.email })
-    .from(users)
-    .innerJoin(gyms, eq(gyms.id, users.gymId))
-    .where(and(eq(users.phone, normalizePhone(identifier)), code ? eq(gyms.code, code) : undefined))
-    .limit(2);
-  if (matches.length > 1) throw errors.badRequest('This number is used at more than one gym. Enter your gym code.');
-  return matches[0]?.email ?? identifier.toLowerCase();
+  if (code) {
+    const [gym] = await db.select({ id: gyms.id }).from(gyms).where(eq(gyms.code, code)).limit(1);
+    if (!gym) return [];
+    gymFilter = eq(users.gymId, gym.id);
+  }
+
+  let who: SQL;
+  if (identifier.includes('@')) {
+    who = eq(users.email, identifier.toLowerCase());
+  } else {
+    const [byCode] = await db.select({ userId: members.userId }).from(members)
+      .where(eq(members.memberCode, identifier.toUpperCase())).limit(1);
+    who = byCode ? eq(users.id, byCode.userId) : eq(users.phone, normalizePhone(identifier));
+  }
+
+  const rows = await db.select({ person: users }).from(users)
+    .innerJoin(userLc, eq(users.lifecycleId, userLc.id))
+    .where(and(who, isNull(userLc.deletedAt), gymFilter))
+    .limit(MAX_LOGIN_CANDIDATES);
+  return rows.map((r) => r.person);
+}
+
+async function recordFailedLogin(person: Person): Promise<void> {
+  const lockThreshold = await getConfigInt('login_failure_lock_threshold', 5);
+  const lockMinutes = await getConfigInt('login_failure_lock_minutes', 15);
+  if (person.failedAttempts + 1 >= lockThreshold) {
+    await db.update(users)
+      .set({ lockedUntil: new Date(Date.now() + lockMinutes * 60_000), failedAttempts: 0 })
+      .where(eq(users.id, person.id));
+  } else {
+    await db.update(users)
+      .set({ failedAttempts: sql`${users.failedAttempts} + 1` })
+      .where(eq(users.id, person.id));
+  }
 }
 
 export async function login(input: LoginInput): Promise<AuthResult> {
-  const loginEmail = await resolveLoginEmail(input.email, input.gymCode);
-  const [row] = await db
-    .select({ person: users })
-    .from(users)
-    .innerJoin(userLc, eq(users.lifecycleId, userLc.id))
-    .where(and(eq(users.email, loginEmail), isNull(userLc.deletedAt)))
-    .limit(1);
+  const invalid = () => errors.unauthorized('Invalid email or password');
+  const candidates = await findLoginCandidates(input.email, input.gymCode);
+  if (candidates.length === 0) throw invalid();
 
-  const person = row?.person;
-  if (!person) throw errors.unauthorized('Invalid email or password');
-
-  if (person.lockedUntil && new Date(person.lockedUntil) > new Date()) {
-    const mins = Math.ceil((new Date(person.lockedUntil).getTime() - Date.now()) / 60000);
+  const now = Date.now();
+  const open = candidates.filter((p) => !(p.lockedUntil && new Date(p.lockedUntil).getTime() > now));
+  if (open.length === 0) {
+    const until = Math.max(...candidates.map((p) => new Date(p.lockedUntil!).getTime()));
+    const mins = Math.ceil((until - now) / 60000);
     throw errors.unauthorized(`Account locked. Try again in ${mins} minute${mins > 1 ? 's' : ''}`);
   }
+
+  // The password tells the accounts apart: only the one it opens can be meant.
+  const checked = await Promise.all(open.map(async (p) => ({ p, ok: await verifyPassword(input.password, p.passwordHash) })));
+  const matches = checked.filter((c) => c.ok).map((c) => c.p);
+  if (matches.length === 0) {
+    for (const p of open) await recordFailedLogin(p);
+    throw invalid();
+  }
+  if (matches.length > 1) {
+    throw errors.badRequest('This login matches more than one gym. Enter your gym code.');
+  }
+  const person = matches[0]!;
 
   if (!person.isActive) throw errors.forbidden('Account is deactivated');
   await assertGymUsable(person.gymId);
   if (person.role === 'trainer' || person.role === 'manager') {
     throw errors.forbidden('This account type has no portal access in this version. Please contact the admin.');
-  }
-
-  const valid = await verifyPassword(input.password, person.passwordHash);
-  if (!valid) {
-    const lockThreshold = await getConfigInt('login_failure_lock_threshold', 5);
-    const lockMinutes = await getConfigInt('login_failure_lock_minutes', 15);
-    const attempts = person.failedAttempts + 1;
-    if (attempts >= lockThreshold) {
-      await db.update(users)
-        .set({ lockedUntil: new Date(Date.now() + lockMinutes * 60_000), failedAttempts: 0 })
-        .where(eq(users.id, person.id));
-    } else {
-      await db.update(users)
-        .set({ failedAttempts: sql`${users.failedAttempts} + 1` })
-        .where(eq(users.id, person.id));
-    }
-    throw errors.unauthorized('Invalid email or password');
   }
 
   await db.update(users)
@@ -180,6 +197,7 @@ export async function login(input: LoginInput): Promise<AuthResult> {
       memberCode: m?.memberCode ?? null,
       emailVerified: person.emailVerified,
       isOnboarded,
+      mustChangePassword: person.mustChangePassword,
     },
   };
 }
@@ -188,7 +206,9 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
   if (process.env.ALLOW_SELF_REGISTRATION !== 'true') {
     throw errors.forbidden('Registration is handled at the front desk. Please visit the gym to become a member.');
   }
-  const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, input.email)).limit(1);
+  // Self-registration always joins the original gym, so the email only has to be free there.
+  const [existing] = await db.select({ id: users.id }).from(users)
+    .where(and(eq(users.email, input.email), eq(users.gymId, DEFAULT_GYM_ID))).limit(1);
   if (existing) throw errors.conflict('Email already registered');
 
   const personId = ids.uuid();
@@ -233,7 +253,7 @@ export async function register(input: RegisterInput): Promise<AuthResult> {
     role: 'member',
     fullName: input.fullName,
     emailVerified: true,
-    gymId: 'default-gym',
+    gymId: DEFAULT_GYM_ID,
   });
 
   return {
@@ -338,6 +358,7 @@ export async function refresh(refreshToken: string): Promise<AuthResult> {
       memberCode: m?.memberCode ?? null,
       emailVerified: person.emailVerified,
       isOnboarded,
+      mustChangePassword: person.mustChangePassword,
     },
   };
 }
@@ -373,7 +394,7 @@ export async function changePassword(userId: string, input: ChangePasswordInput)
   if (!valid) throw errors.unauthorized('Current password incorrect');
 
   const newHash = await hashPassword(input.newPassword);
-  await db.update(users).set({ passwordHash: newHash }).where(eq(users.id, userId));
+  await db.update(users).set({ passwordHash: newHash, mustChangePassword: false }).where(eq(users.id, userId));
   if (person.role === 'admin') return true;
   await deleteAllUserTokens(userId);
   return false;
@@ -417,6 +438,7 @@ export async function getProfile(userId: string) {
     memberStatus: memberRow?.memberStatus ?? null,
     joinDate: memberRow?.joinDate ?? null,
     emailVerified: person.emailVerified,
+    mustChangePassword: person.mustChangePassword,
     idVerificationStatus: memberRow?.idVerificationStatus ?? null,
     idVerificationNote: memberRow?.idVerificationNote ?? null,
     idSubmittedAt: memberRow?.idSubmittedAt ?? null,
@@ -516,26 +538,34 @@ export async function verifyEmail(token: string): Promise<void> {
 }
 
 export async function forgotPassword(email: string): Promise<void> {
-  const [row] = await db
-    .select({ person: users })
+  // The same email can belong to accounts in several gyms: each one gets its own link.
+  const rows = await db
+    .select({ person: users, gymName: gyms.name })
     .from(users)
     .innerJoin(userLc, eq(users.lifecycleId, userLc.id))
+    .innerJoin(gyms, eq(gyms.id, users.gymId))
     .where(and(eq(users.email, email), isNull(userLc.deletedAt)))
-    .limit(1);
+    .limit(MAX_LOGIN_CANDIDATES);
 
-  const person = row?.person;
-  if (!person) return;
+  let firstFailure: unknown;
+  for (const { person, gymName } of rows) {
+    const resetToken = ids.resetToken();
+    const resetExpires = new Date(Date.now() + 60 * 60 * 1000);
+    await db.update(users).set({ resetToken, resetExpires }).where(eq(users.id, person.id));
 
-  const resetToken = ids.resetToken();
-  const resetExpires = new Date(Date.now() + 60 * 60 * 1000);
-  await db.update(users).set({ resetToken, resetExpires }).where(eq(users.id, person.id));
-
-  const resetUrl = `${env.FRONTEND_URL}/member/reset-password?token=${resetToken}`;
-  await sendEmail(
-    person.email,
-    'Reset Your Password — GymSphere',
-    generateResetPasswordHTML(person.fullName, resetUrl),
-  );
+    const resetUrl = `${env.FRONTEND_URL}/member/reset-password?token=${resetToken}`;
+    try {
+      await sendEmail(
+        person.email,
+        rows.length > 1 ? `Reset Your Password — ${gymName}` : 'Reset Your Password — GymSphere',
+        generateResetPasswordHTML(person.fullName, resetUrl),
+      );
+    } catch (err) {
+      // One failed mail must not stop the other gyms' links.
+      firstFailure ??= err;
+    }
+  }
+  if (firstFailure) throw firstFailure;
 }
 
 export async function resetPassword(token: string, newPassword: string): Promise<void> {
@@ -555,6 +585,7 @@ export async function resetPassword(token: string, newPassword: string): Promise
   const passwordHash = await hashPassword(newPassword);
   await db.update(users).set({
     passwordHash,
+    mustChangePassword: false,
     resetToken: null,
     resetExpires: null,
     failedAttempts: 0,

@@ -18,6 +18,8 @@ export const createGymSchema = z.object({
     city: optionalText(80),
     address: optionalText(255),
     paidUntil: paidUntil.optional(),
+    /** Starts today. Leave out for the 15-day free trial. */
+    plan: z.enum(['trial', '3_months', '6_months']).optional(),
   }),
   admin: z.object({
     fullName: z.string().trim().min(2).max(100),
